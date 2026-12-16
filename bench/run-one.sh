@@ -11,9 +11,12 @@ case "$T" in
   electron) TASK="$ELECTRON_TASK";;
 esac
 killall Calculator TextEdit 2>/dev/null; rm -rf "$HOME/Desktop/bench-folder"; sleep 1
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate off >/dev/null 2>&1 || true
 nohup python3 bench/proxy.py 8899 "$OUT/llm.jsonl" > "$OUT/proxy.err" 2>&1 & PXY=$!; sleep 2
 BASE=http://127.0.0.1:8899
-if curl -s -m 8 -o /dev/null -w '%{http_code}' "$BASE/models" -H "authorization: Bearer $DEEPSEEK_API_KEY" > "$OUT/proxy.check" 2>&1 && grep -q 200 "$OUT/proxy.check"; then echo proxy ok; else echo "proxy down, direct"; BASE=https://api.deepseek.com; fi
+for k in 1 2 3 4 5; do curl -s -m 5 -o /dev/null -w '%{http_code}' "$BASE/models" -H "authorization: Bearer $DEEPSEEK_API_KEY" > "$OUT/proxy.check" 2>>"$OUT/proxy.err"; grep -q 200 "$OUT/proxy.check" && break; sleep 2; done
+lsof -nP -iTCP:8899 >> "$OUT/proxy.err" 2>&1
+if grep -q 200 "$OUT/proxy.check"; then echo proxy ok; else echo "proxy down, direct"; BASE=https://api.deepseek.com; fi
 echo "$BASE" > "$OUT/base.txt"
 T0=$(python3 -c 'import time;print(time.time())')
 if [ "$C" = supersky ]; then
@@ -22,7 +25,8 @@ if [ "$C" = supersky ]; then
     perl -e 'alarm shift; exec @ARGV' $TMO "$HOME/bench/SuperSky.app/Contents/MacOS/SuperSky" bench/sky-run.cjs > "$OUT/agent.log" 2>&1
   RC=$?
 else
-  FREEFALL_DEEPSEEK_BASE_URL=$BASE perl -e 'alarm shift; exec @ARGV' $TMO \
+  # 测试机里自动确认 freefall 的每个确认提示
+  yes y | FREEFALL_DEEPSEEK_BASE_URL=$BASE perl -e 'alarm shift; exec @ARGV' $TMO \
     freefall run --live --yes-live --text "$TASK" --provider deepseek:$MODEL --decider local --max-turns 15 --runs-dir "$OUT/ffruns" > "$OUT/agent.log" 2>&1
   RC=$?
 fi

@@ -1,7 +1,7 @@
 #!/bin/bash
 # 准备选手和授权（只在 GitHub 一次性虚拟机里运行）
 set -eu
-C="$1"
+C="$1"; TASKID="${2:-calc}"
 mkdir -p "$HOME/bench"
 swiftc -O bench/AxRead.swift -o "$HOME/bench/axread"
 CLIENTS_BUNDLE=""; CLIENTS_PATH="/bin/bash /usr/bin/osascript"
@@ -34,4 +34,8 @@ done
 killall -HUP replayd 2>/dev/null || true
 sudo killall tccd 2>/dev/null || true
 defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
+if [ "$TASKID" = electron ]; then
+  brew install --cask --no-quarantine joplin >/dev/null 2>&1 || brew install --cask joplin
+  open -a Joplin; sleep 20; osascript -e 'quit app "Joplin"'; sleep 3; killall Joplin 2>/dev/null || true
+fi
 echo "granted: $CLIENTS_BUNDLE $CLIENTS_PATH"

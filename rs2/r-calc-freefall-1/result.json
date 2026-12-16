@@ -1,0 +1,27 @@
+{
+ "task": "calc",
+ "contestant": "freefall",
+ "rep": 1,
+ "rc": 1,
+ "wall_s": 3.6,
+ "judge_seen": [],
+ "success": false,
+ "model_calls": 1,
+ "http_errors": [],
+ "prompt_tokens": 0,
+ "completion_tokens": 0,
+ "cache_hit_tokens": 0,
+ "images_sent": 0,
+ "models": [],
+ "base": "https://api.deepseek.com",
+ "ff_events": {
+  "session": 1,
+  "turn": 1,
+  "turn_done": 1,
+  "timing": 2,
+  "run_done": 1
+ },
+ "count_source": "freefall telemetry (turn events)",
+ "agent_tail": "  line   disp    app     fb  total\n-------------------------------------------------------------------------------------------------\n1.1    click 453 354 left                    764   1363    146     80     47      -      -   2399\n1.2    press cmd+space                       764   1363    227      0     59      -      -   2413\n\ncapture: 7 grabs, 2 kept by change gate, last grab 48.0 ms, encode 2.6 ms\nlog: /Users/runner/work/mac-agent-bench/mac-agent-bench/out/ffruns/20261216-033203-2c4d3d.jsonl\n",
+ "freefall_commit": "818960335a6a40b18035f57f6173a510d3bdac7c"
+}

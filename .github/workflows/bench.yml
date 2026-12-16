@@ -22,13 +22,15 @@ jobs:
     timeout-minutes: 20
     env:
       DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      ELECTRON_TASK: 打开 Joplin，新建一条笔记，在笔记里写上 Hello Bench 2026
+      ELECTRON_JUDGE: bash bench/judge-joplin.sh
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: setup
-        run: bash bench/setup.sh ${{ matrix.contestant }}
+        run: bash bench/setup.sh ${{ matrix.contestant }} ${{ inputs.task }}
       - name: run
         run: bash bench/run-one.sh ${{ inputs.task }} ${{ matrix.contestant }} ${{ matrix.rep }}
       - uses: actions/upload-artifact@v4
