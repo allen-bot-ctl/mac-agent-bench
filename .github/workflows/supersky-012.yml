@@ -1,0 +1,90 @@
+name: supersky-012
+# 0.1.2 同口径基线：同一套 calc-reset 预检（显示区为 0）、同一个判官（只读显示区）、同样的起止计时。
+# 0.1.2 没有 --bench-task，所以用与对比实测相同的办法：用发布包自带的 agent 循环（node 模式）跑任务；
+# totalMs = runTask 的 result.ms（任务开始到结束，不含进程启动），wall_ms_process = 整个进程墙钟。
+# app 是已发布的公开版本（super-sky-releases v0.1.2），不上传为 artifact，job 结束删除。
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bench:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 取公开发布的 0.1.2（arm64）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v0.1.2 -R allen-bot-ctl/super-sky-releases -p 'SuperSky-0.1.2-mac-arm64.zip' -D "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/app" && ditto -x -k "$RUNNER_TEMP/SuperSky-0.1.2-mac-arm64.zip" "$RUNNER_TEMP/app"
+          xattr -cr "$RUNNER_TEMP/app/SuperSky.app"
+          plutil -p "$RUNNER_TEMP/app/SuperSky.app/Contents/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString'
+      - name: 授权
+        run: |
+          set -euo pipefail
+          swiftc -O supersky020/AxRead.swift -o "$RUNNER_TEMP/axread"
+          bash supersky020/grant.sh "$RUNNER_TEMP/app/SuperSky.app" "$RUNNER_TEMP/axread"
+          echo "ENV: macOS $(sw_vers -productVersion) $(uname -m)"
+      - name: 跑 5 次（串行，每次单独计时判分）
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          set +e; set -uo pipefail
+          RES="$RUNNER_TEMP/app/SuperSky.app/Contents/Resources"
+          FAIL=0
+          for i in 1 2 3 4 5; do
+            OUT="$RUNNER_TEMP/out/calc-$i"; mkdir -p "$OUT"
+            bash supersky020/calc-reset.sh "$OUT" "$i" || { echo "trial=$i 预检失败，不启动 agent"; FAIL=1; continue; }
+            T0=$(python3 -c 'import time;print(int(time.time()*1000))')
+            ELECTRON_RUN_AS_NODE=1 SKY_RES="$RES" SKY_BASE=https://api.deepseek.com SKY_OUT="$OUT/agent.json" MODEL=deepseek-flash TASK="打开计算器，算 587+129" TMO=175 \
+              perl -e 'alarm 180; exec @ARGV' "$RUNNER_TEMP/app/SuperSky.app/Contents/MacOS/SuperSky" supersky020/sky-run.cjs > "$OUT/agent.log" 2>&1
+            code=$?
+            T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
+            echo "trial=$i exit=$code wall_ms=$((T1-T0))"
+            python3 supersky020/agent2jsonl.py "$OUT/agent.json" "$OUT/run.jsonl" || true
+            sleep 1
+            "$RUNNER_TEMP/axread" com.apple.calculator static > "$OUT/judge.json" 2>/dev/null
+            python3 supersky020/judge.py "$OUT" 716 "v012-calc-$i"
+            screencapture -x "$OUT/screen.png" 2>/dev/null || true
+          done
+          exit $FAIL
+      - name: Key 检查并清理
+        if: always()
+        env:
+          K: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          rm -rf "$RUNNER_TEMP/app" "$RUNNER_TEMP"/*.zip
+          find "$RUNNER_TEMP/out" -type f ! -name '*.jsonl' ! -name 'judge.json' ! -name 'result.json' ! -name 'screen.png' -delete
+          hits=$(grep -rlF -- "$K" "$RUNNER_TEMP/out" 2>/dev/null | wc -l | tr -d ' ')
+          echo "key_hits_in_artifact=$hits"
+          [ "$hits" = 0 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supersky012-calc
+          path: ${{ runner.temp }}/out/
+          retention-days: 1
+  keycheck:
+    needs: bench
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 全部 artifacts 与 job 日志按 Key grep（零命中）
+        env:
+          GH_TOKEN: ${{ github.token }}
+          K: ${{ secrets.DEEPSEEK_API_KEY }}
+          R: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+        run: |
+          set -u
+          mkdir -p a l
+          gh run download "$RUN" -R "$R" -D a || true
+          for j in $(gh api "repos/$R/actions/runs/$RUN/jobs" --jq '.jobs[] | select(.name != "keycheck") | .id'); do gh api "repos/$R/actions/jobs/$j/logs" > "l/$j.txt" 2>/dev/null || true; done
+          echo "artifact_files=$(find a -type f | wc -l | tr -d ' ') log_files=$(ls l | wc -l | tr -d ' ')"
+          ah=$(grep -rlF -- "$K" a 2>/dev/null | wc -l | tr -d ' '); lh=$(grep -rlF -- "$K" l 2>/dev/null | wc -l | tr -d ' ')
+          echo "key_hits artifacts=$ah logs=$lh" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$ah" = 0 ] && [ "$lh" = 0 ]
