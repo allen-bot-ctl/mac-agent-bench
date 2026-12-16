@@ -1,2 +1,0 @@
-COMMAND  PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
-Python  1517 runner    3u  IPv4 0x3b251e7a00a33efa      0t0  TCP 127.0.0.1:8899 (LISTEN)
