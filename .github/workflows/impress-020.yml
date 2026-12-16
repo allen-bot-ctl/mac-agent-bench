@@ -1,0 +1,129 @@
+name: impress-020
+# 0.2.1 主测试题（Markdown → 3 页 Impress；Impress 前置检查不过则自动换 TextEdit→rtf 备选题）。草稿：还没有 0.2.1 的包，未运行。
+# 思考档位只通过环境变量 SUPERSKY_THINKING 传给 SuperSky（输入 thinking）。跑 5 次前先单测 1 次 T26 多轮工具调用。
+# 包放在私有仓库草稿 release，加密，规则同 supersky-020.yml；Key 只来自 secrets，只写临时 user-data，不进 artifacts。
+on:
+  workflow_dispatch:
+    inputs:
+      asset_tag: { default: bench-021 }
+      asset_name: { default: SuperSky-0.2.1-bench-arm64 }
+      thinking: { description: "off | low | high", default: "off" }
+      trials: { default: "5" }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  main:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: T26 多轮工具调用单测（思考开才跑；不过就停，三档对比不开跑）
+        if: inputs.thinking != 'off'
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          THINKING: ${{ inputs.thinking }}
+        run: python3 impress/t26_multiturn.py
+      - name: 取加密包、解密、ad-hoc 签名
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_PASS: ${{ secrets.SUPERSKY_APP_PASS }}
+        run: |
+          set -euo pipefail
+          N="${{ inputs.asset_name }}"
+          gh release download "${{ inputs.asset_tag }}" -R "${{ github.repository }}" -p "$N.enc" -D "$RUNNER_TEMP"
+          printf '%s' "$APP_PASS" > "$RUNNER_TEMP/.p"; unset APP_PASS
+          openssl enc -d -aes-256-cbc -pbkdf2 -in "$RUNNER_TEMP/$N.enc" -out "$RUNNER_TEMP/$N.tar.gz" -pass file:"$RUNNER_TEMP/.p"
+          rm -f "$RUNNER_TEMP/.p" "$RUNNER_TEMP/$N.enc"
+          mkdir -p "$RUNNER_TEMP/app" && tar xzf "$RUNNER_TEMP/$N.tar.gz" -C "$RUNNER_TEMP/app"
+          xattr -cr "$RUNNER_TEMP/app/SuperSky.app"; codesign -s - -f --deep "$RUNNER_TEMP/app/SuperSky.app"
+      - name: 装 LibreOffice、授权、预置配置、编译工具
+        run: |
+          set -euo pipefail
+          ls /Applications | grep -i keynote && echo "有 Keynote（本工作流仍用 Impress，Keynote 路线另议）" || echo "无 Keynote → LibreOffice"
+          brew install --cask libreoffice >/dev/null; sudo xattr -dr com.apple.quarantine /Applications/LibreOffice.app || true
+          swiftc -O supersky020/AxRead.swift -o "$RUNNER_TEMP/axread"; swiftc -O impress/AxProbe.swift -o "$RUNNER_TEMP/axprobe"; swiftc -O impress/FocusProbe.swift -o "$RUNNER_TEMP/focusprobe"
+          bash supersky020/grant.sh "$RUNNER_TEMP/app/SuperSky.app" "$RUNNER_TEMP/axread"
+          bash impress/grant-ax.sh "$RUNNER_TEMP/axprobe" "$RUNNER_TEMP/focusprobe" /Applications/LibreOffice.app/Contents/MacOS/soffice
+          bash impress/lo-profile.sh
+          mkdir -p "$HOME/bench" "$RUNNER_TEMP/out"; cp impress/brief.md "$HOME/bench/brief.md"
+          /Applications/LibreOffice.app/Contents/MacOS/soffice --headless --invisible --norestore --nologo --accept="socket,host=localhost,port=2002;urp;" >/dev/null 2>&1 &
+          sleep 8; LOPY=/Applications/LibreOffice.app/Contents/Resources/python
+          "$LOPY" impress/lo_make_deck.py blank "$HOME/bench/deck-blank.odp"; pkill -f 'soffice.*--accept'; sleep 2
+          # 预热：第一次启动 LibreOffice 会弹「Welcome」窗口（实测），先开一次再退出
+          open -g -a LibreOffice "$HOME/bench/deck-blank.odp"; sleep 15; osascript -e 'quit app "LibreOffice"' || true; sleep 3; pkill -x soffice || true
+      - name: 前置检查（§5.3）并决定主测试题
+        run: |
+          set +e
+          BID=org.libreoffice.script
+          cp "$HOME/bench/deck-blank.odp" "$HOME/bench/deck.odp"; open -g -a LibreOffice "$HOME/bench/deck.odp"
+          for i in $(seq 1 60); do sleep 1; R=$("$RUNNER_TEMP/axprobe" $BID 2>/dev/null); echo "$R" | grep -q '"windows":[1-9]' && break; done
+          echo "$R" > "$RUNNER_TEMP/out/precheck-ax.json"; head -c 1500 "$RUNNER_TEMP/out/precheck-ax.json"
+          if echo "$R" | grep -q 'AXTextArea' && echo "$R" | grep -q 'Slides'; then echo "MAIN=impress" >> "$GITHUB_ENV"; echo "主测试题：Impress"; else echo "MAIN=textedit" >> "$GITHUB_ENV"; echo "主测试题：备选（TextEdit）"; fi
+          osascript -e 'quit app "LibreOffice"'; sleep 3; pkill -x soffice; true
+      - name: 跑 ${{ inputs.trials }} 次（串行；每次 600 s 强制结束）
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          SUPERSKY_THINKING: ${{ inputs.thinking }}
+        run: |
+          set +e; set -uo pipefail
+          KEYF="$RUNNER_TEMP/k.tmp"; umask 077; printf '%s' "$DEEPSEEK_API_KEY" > "$KEYF"; unset DEEPSEEK_API_KEY
+          APPBIN="$RUNNER_TEMP/app/SuperSky.app/Contents/MacOS/SuperSky"; BRIEF=$(cat "$HOME/bench/brief.md")
+          for i in $(seq 1 ${{ inputs.trials }}); do
+            OUT="$RUNNER_TEMP/out/trial-$i"; mkdir -p "$OUT"
+            if [ "$MAIN" = impress ]; then
+              rm -f "$HOME/bench/deck.odp"; cp "$HOME/bench/deck-blank.odp" "$HOME/bench/deck.odp"
+              open -g -a LibreOffice "$HOME/bench/deck.odp"; sleep 8
+              TASK="读取 ~/bench/brief.md，在已经打开的 deck.odp 里做 3 页幻灯片：第 1 页标题“SuperSky 0.2.0 提速小结”，副标题写“2026 年 12 月”；第 2 页标题“前后对比”，正文写出 15 秒、10 秒、4 次、2 次这四个数字；第 3 页标题“下一步建议”，正文写两条建议。做完保存。不要切换到前台，不要动其他窗口。以下是 brief.md 全文：
+          $BRIEF"; ALLOW=org.libreoffice.script
+            else
+              osascript -e 'quit app "TextEdit" saving no' 2>/dev/null; rm -f "$HOME/Desktop/brief.rtf"
+              TASK="读 brief.md，在文本编辑里写一份三段的文档，存成 ~/Desktop/brief.rtf。三段依次是：封面标题“SuperSky 0.2.0 提速小结”；“前后对比”（写出 15 秒、10 秒、4 次、2 次）；“下一步建议”（两条）。以下是 brief.md 全文：
+          $BRIEF"; ALLOW=com.apple.TextEdit
+            fi
+            # 起跑前把最前应用换成 Finder（LibreOffice 自己启动会抢到最前，open -g 也一样——探测 run 49741662379 实测）
+            osascript -e 'tell application "Finder" to activate'; sleep 2
+            "$RUNNER_TEMP/focusprobe" sample "$OUT/focus.jsonl" & FP=$!; sleep 1
+            UD="$RUNNER_TEMP/ud-$i"; rm -rf "$UD"; mkdir -p "$UD"; cp "$KEYF" "$UD/api-key"; chmod 600 "$UD/api-key"
+            printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
+            START=$(date +%s); T0=$(python3 -c 'import time;print(int(time.time()*1000))')
+            SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW="$ALLOW" perl -e 'alarm 600; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "$TASK" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
+            code=$?; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
+            kill -TERM $FP; wait $FP 2>/dev/null
+            [ $code -ne 0 ] && { echo "trial=$i exit=$code（600 s 强制结束或崩溃）判失败"; pkill -f SuperSky.app; }
+            LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-); [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
+            COMPLETED=false; grep -q '"status":"completed"' "$OUT/run.jsonl" 2>/dev/null && COMPLETED=true
+            if [ "$MAIN" = impress ]; then osascript -e 'tell application "LibreOffice" to quit' 2>/dev/null; sleep 4; python3 impress/judge_odp.py "$HOME/bench/deck.odp" --completed $COMPLETED --started-epoch $START > "$OUT/judge.json"
+            else python3 impress/judge_rtf.py "$HOME/Desktop/brief.rtf" --completed $COMPLETED --started-epoch $START > "$OUT/judge.json"; fi
+            FB=$(python3 -c "
+          import json
+          fb=0
+          try:
+            for l in open('$OUT/run.jsonl'):
+              j=json.loads(l)
+              if j.get('type')=='step' and j.get('foreground'): fb+=1
+          except Exception: pass
+          print(fb)")
+            python3 impress/focus_check.py "$OUT/focus.jsonl" --fallbacks "$FB" > "$OUT/focus.result.json"
+            echo "trial=$i main=$MAIN thinking=$SUPERSKY_THINKING exit=$code judge=$(cat "$OUT/judge.json" | head -c 300) focus=$(head -c 300 "$OUT/focus.result.json")"
+            rm -rf "$UD"
+          done
+          rm -f "$KEYF"
+      - name: Key 检查（要上传的文件）
+        if: always()
+        env:
+          K: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          hits=$(grep -rlF -- "$K" "$RUNNER_TEMP/out" 2>/dev/null | wc -l | tr -d ' ')
+          echo "key_hits_in_artifact=$hits"; [ "$hits" = 0 ]
+      - name: 只留 JSON/JSONL，删 app
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/app" "$RUNNER_TEMP"/ud-* "$RUNNER_TEMP"/*.tar.gz
+          find "$RUNNER_TEMP/out" -type f ! -name '*.jsonl' ! -name '*.json' -delete
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: impress-020-${{ inputs.thinking }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 1
