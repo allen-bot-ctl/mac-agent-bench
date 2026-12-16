@@ -1,4 +1,4 @@
-name: supersky-021c-s80-macos14
+name: supersky-021d-s80-macos26
 # SuperSky 0.2.1 验收（公开仓库免费 macos-26）。加密包放在本仓库草稿 release，密码在 secrets（一次性，跑完删）；app 不进 artifacts。
 # 顺序：T26 多轮工具调用单测 → [Impress 主测试题 off/low/high 并行 + 计算器回归 + 访达 5 次] → keycheck。
 on:
@@ -8,7 +8,7 @@ on:
       trials: { default: "5" }
   push:   # 临时：workflow 文件只在分支上，没法手动派发；合并前删掉
     branches: [impress-s80]
-    paths: ['.github/workflows/supersky-021c.yml', '.github/actions/**']
+    paths: ['.github/workflows/supersky-021d.yml', '.github/actions/**']
 permissions:
   contents: write
   actions: read
@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: { thinking: [low] }
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
