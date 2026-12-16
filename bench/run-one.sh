@@ -11,15 +11,18 @@ case "$T" in
   electron) TASK="$ELECTRON_TASK";;
 esac
 killall Calculator TextEdit 2>/dev/null; rm -rf "$HOME/Desktop/bench-folder"; sleep 1
-python3 bench/proxy.py 8899 "$OUT/llm.jsonl" & PXY=$!; sleep 1
+nohup python3 bench/proxy.py 8899 "$OUT/llm.jsonl" > "$OUT/proxy.err" 2>&1 & PXY=$!; sleep 2
+BASE=http://127.0.0.1:8899
+if curl -s -m 8 -o /dev/null -w '%{http_code}' "$BASE/models" -H "authorization: Bearer $DEEPSEEK_API_KEY" > "$OUT/proxy.check" 2>&1 && grep -q 200 "$OUT/proxy.check"; then echo proxy ok; else echo "proxy down, direct"; BASE=https://api.deepseek.com; fi
+echo "$BASE" > "$OUT/base.txt"
 T0=$(python3 -c 'import time;print(time.time())')
 if [ "$C" = supersky ]; then
   RES="$HOME/bench/SuperSky.app/Contents/Resources"
-  ELECTRON_RUN_AS_NODE=1 SKY_RES="$RES" SKY_BASE=http://127.0.0.1:8899 SKY_OUT="$OUT/agent.json" MODEL=$MODEL TASK="$TASK" TMO=$((TMO-5)) \
+  ELECTRON_RUN_AS_NODE=1 SKY_RES="$RES" SKY_BASE=$BASE SKY_OUT="$OUT/agent.json" MODEL=$MODEL TASK="$TASK" TMO=$((TMO-5)) \
     perl -e 'alarm shift; exec @ARGV' $TMO "$HOME/bench/SuperSky.app/Contents/MacOS/SuperSky" bench/sky-run.cjs > "$OUT/agent.log" 2>&1
   RC=$?
 else
-  FREEFALL_DEEPSEEK_BASE_URL=http://127.0.0.1:8899 perl -e 'alarm shift; exec @ARGV' $TMO \
+  FREEFALL_DEEPSEEK_BASE_URL=$BASE perl -e 'alarm shift; exec @ARGV' $TMO \
     freefall run --live --yes-live --text "$TASK" --provider deepseek:$MODEL --decider local --max-turns 15 --runs-dir "$OUT/ffruns" > "$OUT/agent.log" 2>&1
   RC=$?
 fi
@@ -65,9 +68,16 @@ r["completion_tokens"] = sum((c.get("usage") or {}).get("completion_tokens", 0) 
 r["cache_hit_tokens"] = sum((c.get("usage") or {}).get("prompt_cache_hit_tokens", 0) or 0 for c in chat)
 r["images_sent"] = sum(c.get("images", 0) for c in chat)
 r["models"] = sorted({str(c.get("model")) for c in chat})
+r["base"] = open(f"{OUT}/base.txt").read().strip()
 if C == "supersky":
     try:
         a = json.load(open(f"{OUT}/agent.json")); res = a.get("result") or {}
+        if not chat:
+            us = [u for u in (a.get("usage") or []) if u]
+            r["model_calls"] = a.get("llmCalls")
+            r["prompt_tokens"] = sum(u.get("prompt_tokens", 0) or 0 for u in us)
+            r["completion_tokens"] = sum(u.get("completion_tokens", 0) or 0 for u in us)
+            r["cache_hit_tokens"] = sum(u.get("prompt_cache_hit_tokens", 0) or 0 for u in us)
         r.update(agent_status=res.get("status"), agent_reason=str(res.get("reason") or res.get("summary") or "")[:300],
                  steps=res.get("steps"), agent_ms=res.get("ms"), agent_internal_calls=a.get("llmCalls"))
     except Exception as e:
@@ -79,6 +89,24 @@ else:
             try: ev[json.loads(l).get("type") or json.loads(l).get("event") or "?"] += 1
             except Exception: pass
     r["ff_events"] = dict(ev)
+    if not chat:
+        pt = ct = 0
+        def walk(o):
+            global pt, ct
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    if k == "input_tokens" and isinstance(v, int): pt += v
+                    elif k == "output_tokens" and isinstance(v, int): ct += v
+                    else: walk(v)
+            elif isinstance(o, list):
+                for x in o: walk(x)
+        for f in glob.glob(f"{OUT}/ffruns/**/*.jsonl", recursive=True):
+            for l in open(f):
+                try: walk(json.loads(l))
+                except Exception: pass
+        r["prompt_tokens"] = pt; r["completion_tokens"] = ct
+        r["model_calls"] = ev.get("turn", 0)
+        r["count_source"] = "freefall telemetry (turn events)"
     log = open(f"{OUT}/agent.log", errors="replace").read()
     r["agent_tail"] = log[-500:]
     try: r["freefall_commit"] = open(os.path.expanduser("~/bench/freefall-commit.txt")).read().strip()

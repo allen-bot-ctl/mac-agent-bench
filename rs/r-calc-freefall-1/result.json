@@ -1,0 +1,24 @@
+{
+ "task": "calc",
+ "contestant": "freefall",
+ "rep": 1,
+ "rc": 1,
+ "wall_s": 11.8,
+ "judge_seen": [],
+ "success": false,
+ "model_calls": 0,
+ "http_errors": [],
+ "prompt_tokens": 0,
+ "completion_tokens": 0,
+ "cache_hit_tokens": 0,
+ "images_sent": 0,
+ "models": [],
+ "ff_events": {
+  "session": 1,
+  "turn": 1,
+  "provider_error": 1,
+  "run_done": 1
+ },
+ "agent_tail": "er-action clocks (ms): obs=observation net=transport inf=inference line=writing the line disp=dispatch app=app response fb=feedback\n    #  command                               obs    net    inf   line   disp    app     fb  total\n-------------------------------------------------------------------------------------------------\n\ncapture: 35 grabs, 6 kept by change gate, last grab 40.3 ms, encode 6.3 ms\nlog: /Users/runner/work/mac-agent-bench/mac-agent-bench/out/ffruns/20261216-032941-34a050.jsonl\n",
+ "freefall_commit": "818960335a6a40b18035f57f6173a510d3bdac7c"
+}

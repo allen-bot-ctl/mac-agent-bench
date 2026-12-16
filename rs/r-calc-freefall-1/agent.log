@@ -1,0 +1,15 @@
+[  0.000] freefall 0.2.0 | mode=LIVE | session 20261216-032941-34a050
+[  0.001] provider=deepseek:deepseek-flash decider=local
+[  0.404] capture: screencapturekit display 1 1024x768 pt @1x, <= 1280 px, 4 fps max, change-gated
+[  0.489] input tap on: Esc twice within 1 s stops everything; your input pauses the agent
+[  0.523] task: 打开计算器，算 587+129
+[  0.927] turn 1: frame #1 age 522 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[ 11.103] provider error: ConnectTimeout (127.0.0.1)
+[ 11.111] result: error after 1 turn(s), 0 command(s) [ConnectTimeout (127.0.0.1)]
+
+Per-action clocks (ms): obs=observation net=transport inf=inference line=writing the line disp=dispatch app=app response fb=feedback
+    #  command                               obs    net    inf   line   disp    app     fb  total
+-------------------------------------------------------------------------------------------------
+
+capture: 35 grabs, 6 kept by change gate, last grab 40.3 ms, encode 6.3 ms
+log: /Users/runner/work/mac-agent-bench/mac-agent-bench/out/ffruns/20261216-032941-34a050.jsonl
