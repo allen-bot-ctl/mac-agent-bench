@@ -1,0 +1,17 @@
+name: finish
+description: 删 app，只留 JSON/JSONL，上传 artifacts
+inputs:
+  name: { required: true }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        rm -rf "$RUNNER_TEMP/app" "$RUNNER_TEMP"/ud-* "$RUNNER_TEMP"/*.tar.gz "$RUNNER_TEMP"/k.tmp
+        find "$RUNNER_TEMP/out" -type f ! -name '*.jsonl' ! -name '*.json' ! -name 'wall_ms' ! -name 'main.txt' -delete
+        find "$RUNNER_TEMP/out" -type f | sed 's|.*/out/||' | head -80
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ runner.temp }}/out/
+        retention-days: 1

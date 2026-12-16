@@ -1,0 +1,29 @@
+name: setup-app
+description: 取加密包、解密、ad-hoc 签名、编译 Swift 工具、授权（app 与密码不写日志、不进 artifacts）
+inputs:
+  asset_tag: { required: true }
+  app_pass: { required: true }
+  gh_token: { required: true }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.gh_token }}
+        APP_PASS: ${{ inputs.app_pass }}
+        TAG: ${{ inputs.asset_tag }}
+        REPO: ${{ github.repository }}
+      run: |
+        set -euo pipefail
+        N=SuperSky-0.2.1-bench-arm64
+        gh release download "$TAG" -R "$REPO" -p "$N.enc" -D "$RUNNER_TEMP"
+        printf '%s' "$APP_PASS" > "$RUNNER_TEMP/.p"; unset APP_PASS
+        openssl enc -d -aes-256-cbc -pbkdf2 -in "$RUNNER_TEMP/$N.enc" -out "$RUNNER_TEMP/$N.tar.gz" -pass file:"$RUNNER_TEMP/.p"
+        rm -f "$RUNNER_TEMP/.p" "$RUNNER_TEMP/$N.enc"
+        mkdir -p "$RUNNER_TEMP/app" && tar xzf "$RUNNER_TEMP/$N.tar.gz" -C "$RUNNER_TEMP/app"; rm -f "$RUNNER_TEMP/$N.tar.gz"
+        xattr -cr "$RUNNER_TEMP/app/SuperSky.app"; codesign -s - -f --deep "$RUNNER_TEMP/app/SuperSky.app"
+        plutil -p "$RUNNER_TEMP/app/SuperSky.app/Contents/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString'
+        swiftc -O supersky020/AxRead.swift -o "$RUNNER_TEMP/axread"; swiftc -O impress/AxProbe.swift -o "$RUNNER_TEMP/axprobe"; swiftc -O impress/FocusProbe.swift -o "$RUNNER_TEMP/focusprobe"
+        bash supersky020/grant.sh "$RUNNER_TEMP/app/SuperSky.app" "$RUNNER_TEMP/axread"
+        bash impress/grant-ax.sh "$RUNNER_TEMP/axprobe" "$RUNNER_TEMP/focusprobe"
+        echo "ENV: macOS $(sw_vers -productVersion) $(uname -m)"
