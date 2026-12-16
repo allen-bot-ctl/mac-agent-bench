@@ -8,7 +8,7 @@ on:
       trials: { default: "5" }
   push:   # 临时：workflow 文件只在分支上，没法手动派发；合并前删掉
     branches: [impress-main-test]
-    paths: ['.github/workflows/supersky-021.yml']
+    paths: ['.github/workflows/supersky-021.yml', '.github/actions/**']
 permissions:
   contents: write
   actions: read
@@ -203,3 +203,4 @@ jobs:
           ud=$(find a -name 'api-key' -o -name 'settings.json' | wc -l | tr -d ' ')
           echo "key_hits artifacts=$ah logs=$lh pass_hits artifacts=$ap logs=$lp user_data_files=$ud app_files_in_artifacts=$app big_files=$big" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$ah" = 0 ] && [ "$lh" = 0 ] && [ "$ap" = 0 ] && [ "$lp" = 0 ] && [ "$ud" = 0 ] && [ "$app" = 0 ] && [ "$big" = 0 ]
+# 重跑
