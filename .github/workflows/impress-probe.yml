@@ -1,0 +1,120 @@
+name: impress-probe
+# 主测试题（Markdown → 3 页 Impress）的探测：只装 LibreOffice、读 AX 树、判官自检、不抢焦点采样器自检。
+# 不用任何 secret、不下载 SuperSky、不调模型。artifacts 只放 JSON/JSONL。
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 选应用（有 Keynote 用 Keynote，没有装 LibreOffice）
+        run: |
+          set -u
+          mkdir -p "$RUNNER_TEMP/out"; O="$RUNNER_TEMP/out"
+          ls /Applications | grep -iE 'keynote|pages|numbers' > "$O/iwork.txt" || echo NONE > "$O/iwork.txt"
+          s=$(date +%s); brew install --cask libreoffice > "$RUNNER_TEMP/brew.log" 2>&1; rc=$?
+          sudo xattr -dr com.apple.quarantine /Applications/LibreOffice.app 2>/dev/null || true
+          VER=$(/Applications/LibreOffice.app/Contents/MacOS/soffice --version 2>&1 | head -1)
+          BID=$(mdls -name kMDItemCFBundleIdentifier -raw /Applications/LibreOffice.app 2>/dev/null)
+          BID2=$(plutil -extract CFBundleIdentifier raw /Applications/LibreOffice.app/Contents/Info.plist 2>/dev/null)
+          python3 - "$O/install.json" "$rc" "$(( $(date +%s)-s ))" "$VER" "$BID" "$BID2" "$(cat $O/iwork.txt | tr '\n' ' ')" <<'PY'
+          import json,sys
+          o,rc,sec,ver,b1,b2,iw=sys.argv[1:]
+          json.dump({"brew_exit":int(rc),"seconds":int(sec),"version":ver,"bundle_id_mdls":b1,"bundle_id_plist":b2,"iwork":iw},open(o,"w"),ensure_ascii=False)
+          print(open(o).read())
+          PY
+      - name: 判官自检（手工 .odp 正例 + 负例）
+        run: |
+          set -u
+          O="$RUNNER_TEMP/out"; python3 impress/make_fixtures.py "$RUNNER_TEMP/fx"
+          python3 impress/selftest.py "$RUNNER_TEMP/fx" | tee "$O/judge-selftest-handmade.jsonl"
+      - name: 编译 Swift 工具、授权、预置 LibreOffice 配置
+        run: |
+          set -eu
+          swiftc -O impress/AxProbe.swift -o "$RUNNER_TEMP/axprobe"
+          swiftc -O impress/FocusProbe.swift -o "$RUNNER_TEMP/focusprobe"
+          bash impress/grant-ax.sh /bin/bash /usr/bin/osascript "$RUNNER_TEMP/axprobe" "$RUNNER_TEMP/focusprobe" /Applications/LibreOffice.app/Contents/MacOS/soffice
+          bash impress/lo-profile.sh
+          mkdir -p "$HOME/bench"; cp impress/brief.md "$HOME/bench/brief.md"
+      - name: 用 LibreOffice 自己的 python（uno）做真 .odp，判官对它自检
+        run: |
+          set +e; set -u
+          O="$RUNNER_TEMP/out"
+          LOPY=$(ls /Applications/LibreOffice.app/Contents/Resources/python 2>/dev/null || find /Applications/LibreOffice.app -name 'python3*' -type f -perm +111 2>/dev/null | head -1)
+          echo "LOPY=$LOPY"; echo "$LOPY" > "$O/lopy.txt"
+          /Applications/LibreOffice.app/Contents/MacOS/soffice --headless --invisible --norestore --nologo --accept="socket,host=localhost,port=2002;urp;" > "$RUNNER_TEMP/soffice-headless.log" 2>&1 &
+          sleep 8
+          "$LOPY" impress/lo_make_deck.py blank "$HOME/bench/deck.odp" 2>&1 | tail -3
+          "$LOPY" impress/lo_make_deck.py good "$RUNNER_TEMP/fx/lo-good.odp" 2>&1 | tail -3
+          pkill -f 'soffice.*--accept' ; sleep 2
+          ls -la "$HOME/bench" "$RUNNER_TEMP/fx/lo-good.odp"
+          python3 impress/selftest.py "$RUNNER_TEMP/fx" "$RUNNER_TEMP/fx/lo-good.odp" | tee "$O/judge-selftest-lo.jsonl"
+          unzip -p "$RUNNER_TEMP/fx/lo-good.odp" content.xml | python3 -c "
+          import sys,re
+          s=sys.stdin.read(); i=s.find('<office:presentation'); print(s[i:i+1800])" > "$O/lo-content-sample.txt"
+          true
+      - name: AX 前置检查（§5.3）：后台打开空白 deck.odp 与写好内容的 deck，读 Impress 的 AX 树
+        run: |
+          set +e; set -u
+          O="$RUNNER_TEMP/out"; AX="$RUNNER_TEMP/axprobe"; BID=$(plutil -extract CFBundleIdentifier raw /Applications/LibreOffice.app/Contents/Info.plist)
+          quitlo(){ osascript -e 'quit app "LibreOffice"' >/dev/null 2>&1; sleep 3; pkill -x soffice >/dev/null 2>&1; sleep 1; }
+          waitwin(){ for i in $(seq 1 60); do sleep 1; r=$("$AX" "$BID" "$@" 2>/dev/null); echo "$r" | grep -q '"windows":[1-9]' && { echo "$r"; return 0; }; done; echo "$r"; return 1; }
+          # 1) 空白 deck.odp，后台打开（open -g）
+          open -g -a LibreOffice "$HOME/bench/deck.odp"
+          waitwin > "$O/ax-blank.json"; echo "blank: $(head -c 1500 "$O/ax-blank.json")"
+          quitlo
+          # 2) 做好内容的 deck（标题、数字都在），看内容能不能从 AX 树读出
+          cp "$RUNNER_TEMP/fx/lo-good.odp" "$HOME/bench/deck-good.odp" 2>/dev/null || cp "$RUNNER_TEMP/fx/good.odp" "$HOME/bench/deck-good.odp"
+          open -g -a LibreOffice "$HOME/bench/deck-good.odp"
+          waitwin "SuperSky 0.2.0 提速小结" "前后对比" "下一步建议" "15" "计算器" > "$O/ax-good.json"; echo "good: $(head -c 2500 "$O/ax-good.json")"
+          # 3) 前台检查：打开 LO 后最前应用是谁（供 5.5 参考）
+          echo "front_after_open_g: $(lsappinfo info -only name $(lsappinfo front) 2>/dev/null)" | tee "$O/front-after-open-g.txt"
+          quitlo; true
+      - name: 不抢焦点采样器自检（零变化通过；切前台、动鼠标必须被抓到）
+        run: |
+          set +e; set -u
+          O="$RUNNER_TEMP/out"; FP="$RUNNER_TEMP/focusprobe"
+          scen(){ name="$1"; shift; "$FP" sample "$O/focus-$name.jsonl" & P=$!; sleep 1.2; "$@"; sleep 1.5; kill -TERM $P; wait $P 2>/dev/null; python3 impress/focus_check.py "$O/focus-$name.jsonl" > "$O/focus-$name.result.json"; echo "[$name] exit=$? $(cat "$O/focus-$name.result.json")"; }
+          scen idle sleep 1
+          scen activate-lo open -a LibreOffice
+          osascript -e 'quit app "LibreOffice"' >/dev/null 2>&1; sleep 2
+          scen mouse-nudge "$FP" nudge 7 0
+          scen open-g-calc open -g -a Calculator
+          osascript -e 'quit app "Calculator"' >/dev/null 2>&1; true
+      - name: 汇总判定
+        run: |
+          O="$RUNNER_TEMP/out"
+          python3 - "$O" <<'PY'
+          import json,os,sys
+          o=sys.argv[1]; L=lambda f: json.load(open(os.path.join(o,f)))
+          v={}
+          try: v["install"]=L("install.json")
+          except Exception as e: v["install"]=str(e)
+          for f in ("judge-selftest-handmade.jsonl","judge-selftest-lo.jsonl"):
+            try: v[f]=open(os.path.join(o,f)).read().strip().splitlines()[-1]
+            except Exception as e: v[f]=str(e)
+          for n in ("ax-blank","ax-good"):
+            try: v[n]=L(n+".json")
+            except Exception as e: v[n]="ERR "+str(e)
+          for n in ("idle","activate-lo","mouse-nudge","open-g-calc"):
+            try: v["focus-"+n]=L("focus-"+n+".result.json")
+            except Exception as e: v["focus-"+n]="ERR "+str(e)
+          chk={"judge_handmade_pass":"PASS" in str(v["judge-selftest-handmade.jsonl"]),"judge_lo_pass":"PASS" in str(v["judge-selftest-lo.jsonl"]),
+               "focus_idle_zero":isinstance(v["focus-idle"],dict) and v["focus-idle"].get("zero_change") is True,
+               "focus_catches_activate":isinstance(v["focus-activate-lo"],dict) and v["focus-activate-lo"].get("zero_change") is False and bool(v["focus-activate-lo"].get("front_changes")),
+               "focus_catches_mouse":isinstance(v["focus-mouse-nudge"],dict) and bool(v["focus-mouse-nudge"].get("mouse_changes"))}
+          v["checks"]=chk
+          json.dump(v,open(os.path.join(o,"summary.json"),"w"),ensure_ascii=False,indent=1)
+          print(json.dumps(chk,ensure_ascii=False)); print("AX good: found=",(v["ax-good"] or {}).get("found") if isinstance(v["ax-good"],dict) else v["ax-good"])
+          sys.exit(0 if all(chk.values()) else 1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: impress-probe
+          path: ${{ runner.temp }}/out/
+          retention-days: 1
