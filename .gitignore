@@ -3,3 +3,4 @@ rs*/
 agg/
 agg.py
 report.py
+__pycache__/
