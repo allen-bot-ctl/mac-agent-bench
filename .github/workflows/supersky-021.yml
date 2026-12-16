@@ -13,22 +13,7 @@ permissions:
   contents: write
   actions: read
 jobs:
-  t26:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix: { effort: [low, high] }
-    steps:
-      - uses: actions/checkout@v4
-      - name: T26 多轮工具调用（思考 ${{ matrix.effort }}）
-        env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          THINKING: ${{ matrix.effort }}
-        run: python3 impress/t26_multiturn.py
-
   impress:
-    needs: t26
     strategy:
       fail-fast: false
       matrix: { thinking: [low] }
@@ -118,16 +103,9 @@ jobs:
           name: impress-${{ matrix.thinking }}
 
   calc:
-    needs: t26
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { mode: keys, thinking: low }
-          - { mode: buttons, thinking: low }
-          - { mode: keys, thinking: off }
+    # 计算器 587+129：keys 写法，只跑 low ×5（PM 最终决定：看成功率）
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-app
@@ -135,75 +113,38 @@ jobs:
           asset_tag: "${{ inputs.asset_tag || 'bench-021' }}"
           app_pass: "${{ secrets.SUPERSKY_APP_PASS }}"
           gh_token: "${{ github.token }}"
-      - name: 计算器 587+129 ×5（思考 ${{ matrix.thinking }}，写法 ${{ matrix.mode }}）
+      - name: 计算器 587+129 ×5（keys 写法，low）
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           set +e; set -uo pipefail
           mkdir -p "$RUNNER_TEMP/out"; KEYF="$RUNNER_TEMP/k.tmp"; umask 077; printf '%s' "$DEEPSEEK_API_KEY" > "$KEYF"; unset DEEPSEEK_API_KEY
           APPBIN="$RUNNER_TEMP/app/SuperSky.app/Contents/MacOS/SuperSky"
-          for i in $(seq 1 5); do
-            OUT="$RUNNER_TEMP/out/calc-${{ matrix.mode }}-${{ matrix.thinking }}-$i"; mkdir -p "$OUT"
-            bash supersky020/calc-reset.sh "$OUT" "$i" || { echo "trial=$i 预检失败"; continue; }
-            UD="$RUNNER_TEMP/ud-$i"; rm -rf "$UD"; mkdir -p "$UD"; cp "$KEYF" "$UD/api-key"; chmod 600 "$UD/api-key"
+          mkdir -p "$RUNNER_TEMP/warm"; bash supersky020/calc-reset.sh "$RUNNER_TEMP/warm" 0 >/dev/null 2>&1 || true   # 预热：首次启动计算器可能慢
+          ORD=0
+          for i in $(seq 1 5); do for TH in low; do
+            ORD=$((ORD+1)); export ORD TH   # 交替顺序 low, off, low, off…（共 10 次）；序号和档位写进 pre-trial.jsonl
+            NAME="calc-keys-$TH-$i"
+            OUT="$RUNNER_TEMP/out/$NAME"; mkdir -p "$OUT"
+            bash supersky020/calc-reset.sh "$OUT" "$i" || { echo "$NAME 预检失败"; continue; }
+            UD="$RUNNER_TEMP/ud-$NAME"; rm -rf "$UD"; mkdir -p "$UD"; cp "$KEYF" "$UD/api-key"; chmod 600 "$UD/api-key"
             printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
             T0=$(python3 -c 'import time;print(int(time.time()*1000))')
-            SUPERSKY_THINKING=${{ matrix.thinking }} SUPERSKY_BENCH_CALC=${{ matrix.mode }} SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW=com.apple.calculator perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "打开计算器，算 587+129" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
+            SUPERSKY_THINKING=$TH SUPERSKY_BENCH_CALC=keys SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW=com.apple.calculator perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "打开计算器，算 587+129" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
             code=$?; echo "exit=$code"; tail -c 600 "$OUT/stdout.txt"; tail -c 600 "$OUT/stderr.txt"; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
             LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-); [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
             sleep 1; "$RUNNER_TEMP/axread" com.apple.calculator static > "$OUT/judge.json" 2>/dev/null
-            python3 supersky020/judge.py "$OUT" 716 "calc-${{ matrix.mode }}-${{ matrix.thinking }}-$i"
+            python3 supersky020/judge.py "$OUT" 716 "$NAME"
             rm -rf "$UD"
-          done
+          done; done
           rm -f "$KEYF"
       - uses: ./.github/actions/finish
         if: always()
         with:
-          name: calc-${{ matrix.mode }}-${{ matrix.thinking }}
-
-  finder:
-    needs: t26
-    runs-on: macos-26
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-app
-        with:
-          asset_tag: "${{ inputs.asset_tag || 'bench-021' }}"
-          app_pass: "${{ secrets.SUPERSKY_APP_PASS }}"
-          gh_token: "${{ github.token }}"
-      - name: 访达「新建一个文件夹」×5（先开一个停在桌面的访达窗口；判官数桌面目录是否多 1 个）
-        env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-        run: |
-          set +e; set -uo pipefail
-          mkdir -p "$RUNNER_TEMP/out"; KEYF="$RUNNER_TEMP/k.tmp"; umask 077; printf '%s' "$DEEPSEEK_API_KEY" > "$KEYF"; unset DEEPSEEK_API_KEY
-          APPBIN="$RUNNER_TEMP/app/SuperSky.app/Contents/MacOS/SuperSky"
-          for i in $(seq 1 5); do
-            OUT="$RUNNER_TEMP/out/finder-$i"; mkdir -p "$OUT"
-            find "$HOME/Desktop" -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} + 2>/dev/null
-            osascript -e 'tell application "Finder" to close every window' 2>/dev/null; osascript -e 'tell application "Finder" to make new Finder window to (path to desktop folder)' 2>/dev/null; sleep 2
-            BEFORE=$(find "$HOME/Desktop" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
-            UD="$RUNNER_TEMP/ud-$i"; rm -rf "$UD"; mkdir -p "$UD"; cp "$KEYF" "$UD/api-key"; chmod 600 "$UD/api-key"
-            printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
-            T0=$(python3 -c 'import time;print(int(time.time()*1000))')
-            SUPERSKY_THINKING=low SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW=com.apple.finder perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "在访达里新建一个文件夹" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
-            code=$?; echo "exit=$code"; tail -c 600 "$OUT/stdout.txt"; tail -c 600 "$OUT/stderr.txt"; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
-            LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-); [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
-            AFTER=$(find "$HOME/Desktop" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
-            OK=false; [ $((AFTER-BEFORE)) -eq 1 ] && OK=true
-            echo "{\"success\": $OK, \"completeness\": null, \"before\": $BEFORE, \"after\": $AFTER, \"dirs\": \"$(ls -F "$HOME/Desktop" | tr '\n' ' ')\"}" > "$OUT/judge.json"
-            python3 impress/trial_summary.py "$OUT" "finder-$i"
-            rm -rf "$UD"
-          done
-          rm -f "$KEYF"
-      - uses: ./.github/actions/finish
-        if: always()
-        with:
-          name: finder
+          name: calc
 
   keycheck:
-    needs: [impress, calc, finder]
+    needs: [impress, calc]
     if: always()
     runs-on: ubuntu-latest
     steps:

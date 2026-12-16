@@ -13,19 +13,28 @@ quit
 rm -rf "$HOME/Library/Saved Application State/com.apple.calculator.savedState" "$HOME/Library/Containers/com.apple.calculator/Data/Library/Saved Application State" 2>/dev/null
 rm -f "$HOME/Library/Containers/com.apple.calculator/Data/Library/Preferences/com.apple.calculator.plist" "$HOME/Library/Preferences/com.apple.calculator.plist" 2>/dev/null
 defaults delete com.apple.calculator >/dev/null 2>&1; killall cfprefsd >/dev/null 2>&1; sleep 1
-open -a Calculator
-D1=NONE
-for i in $(seq 1 30); do sleep 0.5; D1=$(disp); [ "$D1" != NONE ] && break; done
+# 启动后读不到显示区（上一轮 off 档整组预检都读成 NONE）：退出、等 2 秒、重开，最多 3 次；次数记进 attempts
+ATT=0; D1=NONE
+for a in 1 2 3; do
+  ATT=$a
+  open -a Calculator
+  D1=NONE
+  for i in $(seq 1 40); do sleep 0.5; D1=$(disp); [ "$D1" != NONE ] && break; done
+  [ "$D1" != NONE ] && break
+  echo "预检：第 $a 次启动后读不到显示区，重开" >&2
+  quit; sleep 2
+done
+export ATT
 CLEARED=false; D2=$D1
 if [ "$D1" != "0" ]; then CLEARED=true; "$AX" $BID clear >/dev/null 2>&1; sleep 1; D2=$(disp); fi
 quit
 python3 - "$OUT" "$TRIAL" "$D1" "$D2" "$CLEARED" <<'PY'
-import json,sys
+import json,sys,os
 out,trial,d1,d2,cl=sys.argv[1:]
 ok = d2=="0"
 # 负向自检：判官对「刚启动的计算器显示」必须判失败（期望 716）
 judge_on_pre = (d2=="716")
-json.dump({"type":"pre-trial","trial":int(trial),"display_after_launch":d1,"cleared_by_ax":cl=="true","display_before_agent":d2,"pre_ok":ok,"judge_says_pass_on_pre":judge_on_pre},open(out+"/pre-trial.jsonl","w"),ensure_ascii=False)
+json.dump({"type":"pre-trial","trial":int(trial),"display_after_launch":d1,"cleared_by_ax":cl=="true","display_before_agent":d2,"pre_ok":ok,"judge_says_pass_on_pre":judge_on_pre,"attempts":int(os.environ.get("ATT","1")),"order":int(os.environ.get("ORD","0")),"thinking":os.environ.get("TH","")},open(out+"/pre-trial.jsonl","w"),ensure_ascii=False)
 print(open(out+"/pre-trial.jsonl").read())
 sys.exit(0 if ok and not judge_on_pre else 3)
 PY
