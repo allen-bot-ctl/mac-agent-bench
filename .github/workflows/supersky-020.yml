@@ -51,7 +51,7 @@ jobs:
             for zh,en,bid in rows:
               ids=set()
               for name in (en,zh):
-                p=subprocess.run(["mdfind","kMDItemKind == 'Application' && kMDItemDisplayName == '%s'cd"%name],capture_output=True,text=True).stdout.split()
+                p=subprocess.run(["mdfind","kMDItemKind == 'Application' && kMDItemDisplayName == '%s'cd"%name],capture_output=True,text=True).stdout.splitlines()
                 for path in p[:3]:
                   m=subprocess.run(["mdls","-name","kMDItemCFBundleIdentifier","-raw",path],capture_output=True,text=True).stdout.strip()
                   if m and m!="(null)": ids.add(m)
@@ -65,7 +65,7 @@ jobs:
           TASK: ${{ matrix.task }}
           ALLOW: ${{ matrix.allow }}
         run: |
-          set -uo pipefail
+          set +e; set -uo pipefail
           KEYF="$RUNNER_TEMP/k.tmp"; umask 077; printf '%s' "$DEEPSEEK_API_KEY" > "$KEYF"; unset DEEPSEEK_API_KEY
           APPBIN="$RUNNER_TEMP/app/SuperSky.app/Contents/MacOS/SuperSky"
           for i in $(seq 1 ${{ matrix.trials }}); do
