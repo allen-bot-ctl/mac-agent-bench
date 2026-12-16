@@ -1,0 +1,21 @@
+{
+ "task": "finder",
+ "contestant": "supersky",
+ "rep": 5,
+ "rc": 0,
+ "wall_s": 18.5,
+ "success": false,
+ "model_calls": 7,
+ "http_errors": [],
+ "prompt_tokens": 24945,
+ "completion_tokens": 332,
+ "cache_hit_tokens": 21888,
+ "images_sent": 0,
+ "models": [],
+ "base": "https://api.deepseek.com",
+ "agent_status": "failed",
+ "agent_reason": "DriverError.Tool",
+ "steps": 7,
+ "agent_ms": 17267,
+ "agent_internal_calls": 7
+}

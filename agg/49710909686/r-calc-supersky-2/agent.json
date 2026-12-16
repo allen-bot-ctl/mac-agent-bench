@@ -1,0 +1,67 @@
+{
+ "wall_ms": 16445,
+ "llmCalls": 4,
+ "usage": [
+  {
+   "prompt_tokens": 2289,
+   "completion_tokens": 39,
+   "total_tokens": 2328,
+   "prompt_tokens_details": {
+    "cached_tokens": 2048
+   },
+   "prompt_cache_hit_tokens": 2048,
+   "prompt_cache_miss_tokens": 241
+  },
+  {
+   "prompt_tokens": 2371,
+   "completion_tokens": 39,
+   "total_tokens": 2410,
+   "prompt_tokens_details": {
+    "cached_tokens": 2176
+   },
+   "prompt_cache_hit_tokens": 2176,
+   "prompt_cache_miss_tokens": 195
+  },
+  {
+   "prompt_tokens": 3207,
+   "completion_tokens": 57,
+   "total_tokens": 3264,
+   "prompt_tokens_details": {
+    "cached_tokens": 2304
+   },
+   "prompt_cache_hit_tokens": 2304,
+   "prompt_cache_miss_tokens": 903
+  },
+  {
+   "prompt_tokens": 3429,
+   "completion_tokens": 64,
+   "total_tokens": 3493,
+   "prompt_tokens_details": {
+    "cached_tokens": 2304
+   },
+   "prompt_cache_hit_tokens": 2304,
+   "prompt_cache_miss_tokens": 1125
+  }
+ ],
+ "result": {
+  "status": "completed",
+  "summary": "587+129=716，计算器显示结果为 716。",
+  "ms": 16204,
+  "steps": 3,
+  "tokens": {
+   "promptTokens": 11296,
+   "completionTokens": 199,
+   "totalTokens": 11495
+  }
+ },
+ "events": [
+  "{\"type\":\"step\",\"step\":{\"n\":1,\"status\":\"running\",\"label\":\"打开「计算器」\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":1,\"status\":\"ok\",\"label\":\"打开「计算器」\",\"app\":\"计算器\",\"ms\":4096,\"detail\":\"已启动 计算器 pid=1953\\n- window_id=29 pid=1953 app=\\\"Calculator\\\" title=\\\"Calculator\\\" on_screen=false\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":2,\"status\":\"running\",\"label\":\"读取窗口界面\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":2,\"status\":\"ok\",\"label\":\"读取「Calculator」界面\",\"app\":\"Calculator\",\"ms\":502,\"detail\":\"完整界面树见下（window_id=29，共 35 个元素）\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":3,\"status\":\"running\",\"label\":\"输入文字\"}}",
+  "{\"type\":\"note\",\"text\":\"输入文字后台没生效，已切到前台重试\"}",
+  "{\"type\":\"step\",\"step\":{\"n\":3,\"status\":\"ok\",\"label\":\"输入文字\",\"app\":\"Calculator\",\"ms\":8894,\"foreground\":true,\"detail\":\"成功（后台没生效，已切到前台重试）：📨 Sent (unverified) 8 char(s) via foreground keystrokes (40ms delay).\\n显示：587+129｜716（先核对：和预期一致就直接 finish，不要按 escape/清除/重读；不一致才清零重输）\"}}",
+  "{\"type\":\"result\",\"result\":{\"status\":\"completed\",\"summary\":\"587+129=716，计算器显示结果为 716。\",\"ms\":16204,\"steps\":3,\"tokens\":{\"promptTokens\":11296,\"completionTokens\":199,\"totalTokens\":11495}}}"
+ ]
+}

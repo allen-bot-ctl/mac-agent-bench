@@ -1,0 +1,204 @@
+[  0.001] freefall 0.2.0 | mode=LIVE | session 20261216-035300-693dc8
+[  0.003] provider=deepseek:deepseek-flash decider=local
+[  1.050] capture: screencapturekit display 1 1024x768 pt @1x, <= 1280 px, 4 fps max, change-gated
+[  1.081] input tap on: Esc twice within 1 s stops everything; your input pauses the agent
+[  1.085] task: 在访达里，在桌面上新建一个名为 bench-folder 的文件夹
+[  2.140] turn 1: frame #1 age 1089 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[  3.264] cmd 1.1  click 460 354 left
+[  3.309] cmd 1.2  wait 500
+[  3.325]   posted: mouse_move(460.5,354.5) mouse_down(460.5,354.5) left mouse_up(460.5,354.5) left
+[  3.326]   gate: allow risk=0.00 (local, 1 ms) | obs=1089 net=914 inf=107 line=103 disp=62 app=- fb=- total=2275 ms
+[  3.327] cmd 1.3  press cmd+shift+d
+[  3.362] cmd 1.4  wait 500
+[  3.362] cmd 1.5  press cmd+shift+n
+[  3.371] cmd 1.6  wait 500
+[  3.397] cmd 1.7  type "bench-folder"
+[  3.398] cmd 1.8  press return
+[  3.419] cmd 1.9  wait 500
+[  3.494] cmd 1.10  inspect 0 0 1024 768
+[  3.827]   gate: allow | obs=1089 net=914 inf=210 line=45 disp=518 app=- fb=- total=2777 ms
+
+[confirm] press cmd+shift+d  (sends: cmd+d+shift). Run it? [y/N] [  4.069]   posted: key_down(cmd=0x37) flags=0x100000 key_down(shift=0x38) flags=0x120000 key_down(d=0x02) flags=0x120000 key_up(d=0x02) flags=0x120000 key_up(shift=0x38) flags=0x100000 key_up(cmd=0x37)
+[  4.069]   gate: allow | obs=1089 net=914 inf=256 line=18 disp=742 app=- fb=- total=3019 ms
+[  4.572]   gate: allow | obs=1089 net=914 inf=274 line=34 disp=1210 app=- fb=- total=3521 ms
+[  4.580]   posted: key_down(cmd=0x37) flags=0x100000 key_down(shift=0x38) flags=0x120000 key_down(n=0x2d) flags=0x120000 key_up(n=0x2d) flags=0x120000 key_up(shift=0x38) flags=0x100000 key_up(cmd=0x37)
+[  4.581]   gate: allow risk=0.00 (local, 2 ms) | obs=1089 net=914 inf=309 line=0 disp=1218 app=- fb=- total=3530 ms
+[  5.082]   gate: allow | obs=1089 net=914 inf=309 line=8 disp=1711 app=- fb=- total=4032 ms
+[  5.109]   posted: unicode('bench-folder')
+[  5.109]   gate: allow risk=0.00 (local, 1 ms) | obs=1089 net=914 inf=318 line=26 disp=1712 app=- fb=- total=4059 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [  5.112]   posted: key_down(return=0x24) key_up(return=0x24)
+[  5.112]   gate: allow risk=0.00 (local, 1 ms) | obs=1089 net=914 inf=344 line=0 disp=1714 app=- fb=- total=4062 ms
+[  5.614]   gate: allow | obs=1089 net=914 inf=366 line=0 disp=2195 app=- fb=- total=4564 ms
+[  5.826]   gate: allow | obs=1089 net=914 inf=378 line=63 disp=2332 app=- fb=- total=4776 ms
+[  7.334] early step_done p=0.50 (0 ms)
+[  7.348] turn 2: frame #3 age 298 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[  8.333] cmd 2.1  click 460 354 left
+[  8.348] cmd 2.2  wait 500
+[  8.356]   posted: mouse_move(460.5,354.5) mouse_down(460.5,354.5) left mouse_up(460.5,354.5) left
+[  8.356]   gate: allow risk=0.00 (local, 2 ms) | obs=298 net=843 inf=68 line=74 disp=23 app=- fb=- total=1307 ms
+[  8.378] cmd 2.3  press cmd+shift+d
+[  8.395] cmd 2.4  wait 500
+[  8.410] cmd 2.5  press cmd+shift+n
+[  8.427] cmd 2.6  wait 500
+[  8.458] cmd 2.7  type "bench-folder"
+[  8.474] cmd 2.8  press return
+[  8.490] cmd 2.9  wait 500
+[  8.560] cmd 2.10  inspect 0 0 1024 768
+[  8.857]   gate: allow | obs=298 net=843 inf=144 line=15 disp=509 app=- fb=- total=1808 ms
+
+[confirm] press cmd+shift+d  (sends: cmd+d+shift). Run it? [y/N] [  8.863]   posted: key_down(cmd=0x37) flags=0x100000 key_down(shift=0x38) flags=0x120000 key_down(d=0x02) flags=0x120000 key_up(d=0x02) flags=0x120000 key_up(shift=0x38) flags=0x100000 key_up(cmd=0x37)
+[  8.864]   gate: allow | obs=298 net=843 inf=159 line=30 disp=485 app=- fb=- total=1815 ms
+[  9.366]   gate: allow | obs=298 net=843 inf=191 line=14 disp=971 app=- fb=- total=2317 ms
+[  9.370]   posted: key_down(cmd=0x37) flags=0x100000 key_down(shift=0x38) flags=0x120000 key_down(n=0x2d) flags=0x120000 key_up(n=0x2d) flags=0x120000 key_up(shift=0x38) flags=0x100000 key_up(cmd=0x37)
+[  9.370]   gate: allow risk=0.00 (local, 1 ms) | obs=298 net=843 inf=205 line=15 disp=960 app=- fb=- total=2321 ms
+[  9.872]   gate: allow | obs=298 net=843 inf=220 line=16 disp=1445 app=- fb=- total=2823 ms
+[  9.889]   posted: unicode('bench-folder')
+[  9.889]   gate: allow risk=0.00 (local, 3 ms) | obs=298 net=843 inf=237 line=31 disp=1431 app=- fb=- total=2840 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [  9.893]   posted: key_down(return=0x24) key_up(return=0x24)
+[  9.893]   gate: allow risk=0.00 (local, 1 ms) | obs=298 net=843 inf=268 line=16 disp=1418 app=- fb=- total=2843 ms
+[ 10.395]   gate: allow | obs=298 net=843 inf=285 line=15 disp=1905 app=- fb=- total=3346 ms
+[ 10.409]   gate: allow | obs=298 net=843 inf=300 line=69 disp=1850 app=- fb=- total=3360 ms
+[ 11.912] early step_done p=0.50 (0 ms)
+[ 11.913] turn 3: frame #5 age 200 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[ 12.822] cmd 3.1  click 460 354 left
+[ 12.824]   SKIPPED click 460 354 left: repeated
+[ 12.834] cmd 3.2  wait 800
+[ 12.850] cmd 3.3  press cmd+n
+[ 12.850] cmd 3.4  wait 800
+[ 12.872] cmd 3.5  press cmd+shift+d
+[ 12.881] cmd 3.6  wait 800
+[ 12.890] cmd 3.7  press cmd+shift+n
+[ 12.905] cmd 3.8  wait 800
+[ 12.912] cmd 3.9  type "bench-folder"
+[ 12.926] cmd 3.10  press return
+[ 12.926] cmd 3.11  wait 800
+[ 12.956] cmd 3.12  inspect 0 0 1024 768
+[ 13.636]   gate: allow | obs=200 net=670 inf=240 line=12 disp=802 app=- fb=- total=1923 ms
+[ 13.641]   posted: key_down(cmd=0x37) flags=0x100000 key_down(n=0x2d) flags=0x100000 key_up(n=0x2d) flags=0x100000 key_up(cmd=0x37)
+[ 13.641]   gate: allow risk=0.00 (local, 2 ms) | obs=200 net=670 inf=252 line=16 disp=791 app=- fb=- total=1928 ms
+[ 14.443]   gate: allow | obs=200 net=670 inf=268 line=0 disp=1592 app=- fb=- total=2730 ms
+
+[confirm] press cmd+shift+d  (sends: cmd+d+shift). Run it? [y/N] [ 14.447]   posted: key_down(cmd=0x37) flags=0x100000 key_down(shift=0x38) flags=0x120000 key_down(d=0x02) flags=0x120000 key_up(d=0x02) flags=0x120000 key_up(shift=0x38) flags=0x100000 key_up(cmd=0x37)
+[ 14.447]   gate: allow | obs=200 net=670 inf=275 line=14 disp=1575 app=- fb=- total=2734 ms
+[ 15.248]   gate: allow | obs=200 net=670 inf=289 line=9 disp=2368 app=- fb=- total=3536 ms
+[ 15.250]   posted: key_down(cmd=0x37) flags=0x100000 key_down(shift=0x38) flags=0x120000 key_down(n=0x2d) flags=0x120000 key_up(n=0x2d) flags=0x120000 key_up(shift=0x38) flags=0x100000 key_up(cmd=0x37)
+[ 15.250]   gate: allow risk=0.00 (local, 2 ms) | obs=200 net=670 inf=298 line=9 disp=2360 app=- fb=- total=3537 ms
+[ 16.053]   gate: allow | obs=200 net=670 inf=308 line=15 disp=3149 app=- fb=- total=4340 ms
+[ 16.068]   posted: unicode('bench-folder')
+[ 16.069]   gate: allow risk=0.00 (local, 1 ms) | obs=200 net=670 inf=323 line=7 disp=3156 app=- fb=- total=4356 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [ 16.070]   posted: key_down(return=0x24) key_up(return=0x24)
+[ 16.070]   gate: allow risk=0.00 (local, 2 ms) | obs=200 net=670 inf=330 line=14 disp=3144 app=- fb=- total=4357 ms
+[ 16.872]   gate: allow | obs=200 net=670 inf=344 line=0 disp=3946 app=- fb=- total=5158 ms
+[ 16.894]   gate: allow | obs=200 net=670 inf=344 line=30 disp=3938 app=- fb=- total=5181 ms
+[ 18.398] early step_done p=0.50 (0 ms)
+[ 18.400] turn 4: frame #8 age 270 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[ 19.320] cmd 4.1  click 460 354 left
+[ 19.333] cmd 4.2  wait 800
+[ 19.344] cmd 4.3  press cmd+n
+[ 19.344] cmd 4.4  wait 800
+[ 19.362]   posted: mouse_move(460.5,354.5) mouse_down(460.5,354.5) left mouse_up(460.5,354.5) left
+[ 19.362]   gate: allow risk=0.00 (local, 4 ms) | obs=270 net=693 inf=184 line=46 disp=42 app=- fb=- total=1234 ms
+[ 19.372] cmd 4.5  press cmd+shift+d
+[ 19.373] cmd 4.6  wait 800
+[ 19.373] cmd 4.7  press cmd+shift+n
+[ 19.431] cmd 4.8  wait 800
+[ 19.431] cmd 4.9  type "bench-folder"
+[ 19.431] cmd 4.10  press return
+[ 19.432] cmd 4.11  wait 800
+[ 19.438] cmd 4.12  inspect 0 0 1024 768
+[ 20.164]   gate: allow | obs=270 net=693 inf=229 line=13 disp=830 app=- fb=- total=2035 ms
+[ 20.166]   posted: key_down(cmd=0x37) flags=0x100000 key_down(n=0x2d) flags=0x100000 key_up(n=0x2d) flags=0x100000 key_up(cmd=0x37)
+[ 20.166]   gate: allow risk=0.00 (local, 3 ms) | obs=270 net=693 inf=243 line=10 disp=823 app=- fb=- total=2038 ms
+[ 20.968]   gate: allow | obs=270 net=693 inf=253 line=0 disp=1623 app=- fb=- total=2839 ms
+
+[confirm] press cmd+shift+d  (sends: cmd+d+shift). Run it? [y/N] [ 20.974]   posted: key_down(cmd=0x37) flags=0x100000 key_down(shift=0x38) flags=0x120000 key_down(d=0x02) flags=0x120000 key_up(d=0x02) flags=0x120000 key_up(shift=0x38) flags=0x100000 key_up(cmd=0x37)
+[ 20.974]   gate: allow | obs=270 net=693 inf=276 line=5 disp=1602 app=- fb=- total=2846 ms
+[ 21.778]   gate: allow | obs=270 net=693 inf=282 line=0 disp=2406 app=- fb=- total=3650 ms
+[ 21.781]   posted: key_down(cmd=0x37) flags=0x100000 key_down(shift=0x38) flags=0x120000 key_down(n=0x2d) flags=0x120000 key_up(n=0x2d) flags=0x120000 key_up(shift=0x38) flags=0x100000 key_up(cmd=0x37)
+[ 21.781]   gate: allow risk=0.00 (local, 1 ms) | obs=270 net=693 inf=282 line=1 disp=2408 app=- fb=- total=3653 ms
+[ 22.584]   gate: allow | obs=270 net=693 inf=283 line=58 disp=3153 app=- fb=- total=4456 ms
+[ 22.607]   posted: unicode('bench-folder')
+[ 22.607]   gate: allow risk=0.00 (local, 1 ms) | obs=270 net=693 inf=340 line=0 disp=3175 app=- fb=- total=4479 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [ 22.608]   posted: key_down(return=0x24) key_up(return=0x24)
+[ 22.608]   gate: allow risk=0.00 (local, 1 ms) | obs=270 net=693 inf=340 line=0 disp=3177 app=- fb=- total=4480 ms
+[ 23.410]   gate: allow | obs=270 net=693 inf=341 line=0 disp=3978 app=- fb=- total=5281 ms
+[ 23.458]   gate: allow | obs=270 net=693 inf=341 line=7 disp=4020 app=- fb=- total=5330 ms
+[ 24.964] early step_done p=0.50 (0 ms)
+[ 24.965] turn 5: frame #12 age 319 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[ 25.746] cmd 5.1  click 460 354 left
+[ 25.747]   SKIPPED click 460 354 left: repeated
+[ 25.755] cmd 5.2  wait 800
+[ 25.781] cmd 5.3  press cmd+n
+[ 25.802] cmd 5.4  wait 1000
+[ 25.817] cmd 5.5  press cmd+shift+d
+[ 25.857] cmd 5.6  wait 1000
+[ 25.898] cmd 5.7  inspect 0 0 1024 768
+[ 26.557]   gate: allow | obs=318 net=598 inf=184 line=9 disp=802 app=- fb=- total=1912 ms
+[ 26.557]   SKIPPED press cmd+n: repeated
+[ 27.559]   gate: allow | obs=318 net=598 inf=219 line=21 disp=1757 app=- fb=- total=2913 ms
+[ 27.559]   SKIPPED press cmd+shift+d: repeated
+[ 28.560]   gate: allow | obs=318 net=598 inf=269 line=26 disp=2704 app=- fb=- total=3915 ms
+[ 28.577]   gate: allow | obs=318 net=598 inf=295 line=41 disp=2680 app=- fb=- total=3932 ms
+[ 30.093] result: stuck after 5 turn(s), 51 command(s) [skipped a third attempt at the same actions: click 450 461; press cmd+n; press cmd+shift+d]
+
+Per-action clocks (ms): obs=observation net=transport inf=inference line=writing the line disp=dispatch app=app response fb=feedback
+    #  command                               obs    net    inf   line   disp    app     fb  total
+-------------------------------------------------------------------------------------------------
+1.1    click 460 354 left                   1089    914    107    103     62      -      -   2275
+1.2    wait 500                             1089    914    210     45    518      -      -   2777
+1.3    press cmd+shift+d                    1089    914    256     18    742      -      -   3019
+1.4    wait 500                             1089    914    274     34   1210      -      -   3521
+1.5    press cmd+shift+n                    1089    914    309      0   1218      -      -   3530
+1.6    wait 500                             1089    914    309      8   1711      -      -   4032
+1.7    type "bench-folder"                  1089    914    318     26   1712      -      -   4059
+1.8    press return                         1089    914    344      0   1714      -      -   4062
+1.9    wait 500                             1089    914    366      0   2195      -      -   4564
+1.10   inspect 0 0 1024 768                 1089    914    378     63   2332      -      -   4776
+2.1    click 460 354 left                    298    843     68     74     23      -      -   1307
+2.2    wait 500                              298    843    144     15    509      -      -   1808
+2.3    press cmd+shift+d                     298    843    159     30    485      -      -   1815
+2.4    wait 500                              298    843    191     14    971      -      -   2317
+2.5    press cmd+shift+n                     298    843    205     15    960      -      -   2321
+2.6    wait 500                              298    843    220     16   1445      -      -   2823
+2.7    type "bench-folder"                   298    843    237     31   1431      -      -   2840
+2.8    press return                          298    843    268     16   1418      -      -   2843
+2.9    wait 500                              298    843    285     15   1905      -      -   3346
+2.10   inspect 0 0 1024 768                  298    843    300     69   1850      -      -   3360
+3.1    click 460 354 left                    200    670    174     65      2      -      -   1111
+3.2    wait 800                              200    670    240     12    802      -      -   1923
+3.3    press cmd+n                           200    670    252     16    791      -      -   1928
+3.4    wait 800                              200    670    268      0   1592      -      -   2730
+3.5    press cmd+shift+d                     200    670    275     14   1575      -      -   2734
+3.6    wait 800                              200    670    289      9   2368      -      -   3536
+3.7    press cmd+shift+n                     200    670    298      9   2360      -      -   3537
+3.8    wait 800                              200    670    308     15   3149      -      -   4340
+3.9    type "bench-folder"                   200    670    323      7   3156      -      -   4356
+3.10   press return                          200    670    330     14   3144      -      -   4357
+3.11   wait 800                              200    670    344      0   3946      -      -   5158
+3.12   inspect 0 0 1024 768                  200    670    344     30   3938      -      -   5181
+4.1    click 460 354 left                    270    693    184     46     42      -      -   1234
+4.2    wait 800                              270    693    229     13    830      -      -   2035
+4.3    press cmd+n                           270    693    243     10    823      -      -   2038
+4.4    wait 800                              270    693    253      0   1623      -      -   2839
+4.5    press cmd+shift+d                     270    693    276      5   1602      -      -   2846
+4.6    wait 800                              270    693    282      0   2406      -      -   3650
+4.7    press cmd+shift+n                     270    693    282      1   2408      -      -   3653
+4.8    wait 800                              270    693    283     58   3153      -      -   4456
+4.9    type "bench-folder"                   270    693    340      0   3175      -      -   4479
+4.10   press return                          270    693    340      0   3177      -      -   4480
+4.11   wait 800                              270    693    341      0   3978      -      -   5281
+4.12   inspect 0 0 1024 768                  270    693    341      7   4020      -      -   5330
+5.1    click 460 354 left                    318    598     56    128      1      -      -   1102
+5.2    wait 800                              318    598    184      9    802      -      -   1912
+5.3    press cmd+n                           318    598    194     25    776      -      -   1912
+5.4    wait 1000                             318    598    219     21   1757      -      -   2913
+5.5    press cmd+shift+d                     318    598    240     15   1742      -      -   2914
+5.6    wait 1000                             318    598    269     26   2704      -      -   3915
+5.7    inspect 0 0 1024 768                  318    598    295     41   2680      -      -   3932
+
+capture: 94 grabs, 14 kept by change gate, last grab 34.5 ms, encode 2.8 ms
+log: /Users/runner/work/mac-agent-bench/mac-agent-bench/out/ffruns/20261216-035300-693dc8.jsonl

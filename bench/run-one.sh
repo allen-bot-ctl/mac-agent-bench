@@ -11,12 +11,8 @@ case "$T" in
   electron) TASK="$ELECTRON_TASK";;
 esac
 killall Calculator TextEdit 2>/dev/null; rm -rf "$HOME/Desktop/bench-folder"; sleep 1
-sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate off >/dev/null 2>&1 || true
-nohup python3 bench/proxy.py 8899 "$OUT/llm.jsonl" > "$OUT/proxy.err" 2>&1 & PXY=$!; sleep 2
-BASE=http://127.0.0.1:8899
-for k in 1 2 3 4 5; do curl -s -m 5 -o /dev/null -w '%{http_code}' "$BASE/models" -H "authorization: Bearer $DEEPSEEK_API_KEY" > "$OUT/proxy.check" 2>>"$OUT/proxy.err"; grep -q 200 "$OUT/proxy.check" && break; sleep 2; done
-lsof -nP -iTCP:8899 >> "$OUT/proxy.err" 2>&1
-if grep -q 200 "$OUT/proxy.check"; then echo proxy ok; else echo "proxy down, direct"; BASE=https://api.deepseek.com; fi
+# 不再起本地代理：它会触发「允许 Python 查找本地网络设备」系统弹框，挡住屏幕
+BASE=https://api.deepseek.com
 echo "$BASE" > "$OUT/base.txt"
 T0=$(python3 -c 'import time;print(time.time())')
 if [ "$C" = supersky ]; then
@@ -39,7 +35,6 @@ case "$T" in
   electron) bash -c "$ELECTRON_JUDGE" > "$OUT/judge.txt" 2>&1;;
 esac
 screencapture -x "$OUT/end.png"
-kill $PXY 2>/dev/null
 python3 - "$T" "$C" "$N" "$RC" "$T0" "$T1" "$OUT" <<'PY'
 import sys, json, os, re, glob, collections
 T, C, N, RC, T0, T1, OUT = sys.argv[1:]

@@ -1,0 +1,203 @@
+[  0.000] freefall 0.2.0 | mode=LIVE | session 20261216-035531-2d40fe
+[  0.001] provider=deepseek:deepseek-flash decider=local
+[  0.378] capture: screencapturekit display 1 1024x768 pt @1x, <= 1280 px, 4 fps max, change-gated
+[  0.401] input tap on: Esc twice within 1 s stops everything; your input pauses the agent
+[  0.445] task: 打开文本编辑，新建一个文档，输入 Hello Bench 2026
+[  0.831] turn 1: frame #1 age 453 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[  1.813] cmd 1.1  click 452 354 left
+[  1.813] cmd 1.2  press cmd+space
+[  1.824] cmd 1.3  type "TextEdit"
+[  1.837]   posted: mouse_move(452.5,354.5) mouse_down(452.5,354.5) left mouse_up(452.5,354.5) left
+[  1.837]   gate: allow risk=0.00 (local, 0 ms) | obs=453 net=756 inf=88 line=139 disp=24 app=- fb=- total=1459 ms
+
+[confirm] press cmd+space  (the focused element is unknown). Run it? [y/N] [  1.898]   posted: key_down(cmd=0x37) flags=0x100000 key_down(space=0x31) flags=0x100000 key_up(space=0x31) flags=0x100000 key_up(cmd=0x37)
+[  1.898]   gate: allow risk=0.00 (local, 0 ms) | obs=453 net=756 inf=227 line=0 disp=84 app=- fb=- total=1520 ms
+[  1.956]   posted: unicode('TextEdit')
+[  1.956]   gate: allow risk=0.00 (local, 0 ms) | obs=453 net=756 inf=227 line=10 disp=132 app=- fb=- total=1578 ms
+[  1.961] cmd 1.4  wait 800
+[  1.961] cmd 1.5  press return
+[  1.962] cmd 1.6  wait 1500
+[  1.962] cmd 1.7  press cmd+n
+[  1.962] cmd 1.8  wait 800
+[  1.986] cmd 1.9  type "Hello Bench 2026"
+[  2.769]   gate: allow | obs=453 net=756 inf=237 line=137 disp=808 app=- fb=- total=2392 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [  2.774]   posted: key_down(return=0x24) key_up(return=0x24)
+[  2.776]   gate: allow risk=0.00 (local, 2 ms) | obs=453 net=756 inf=375 line=0 disp=812 app=- fb=- total=2396 ms
+[  4.277]   gate: allow | obs=453 net=756 inf=375 line=0 disp=2316 app=- fb=- total=3900 ms
+[  4.327]   posted: key_down(cmd=0x37) flags=0x100000 key_down(n=0x2d) flags=0x100000 key_up(n=0x2d) flags=0x100000 key_up(cmd=0x37)
+[  4.327]   gate: allow risk=0.00 (local, 9 ms) | obs=453 net=756 inf=375 line=0 disp=2365 app=- fb=- total=3949 ms
+[  5.129]   gate: allow | obs=453 net=756 inf=375 line=0 disp=3167 app=- fb=- total=4751 ms
+
+[confirm] type "Hello Bench 2026"  (the focused element is unknown). Run it? [y/N] [  5.138]   posted: unicode('Hello Bench 2026')
+[  5.138]   gate: allow risk=0.00 (local, 1 ms) | obs=453 net=756 inf=375 line=24 disp=3153 app=- fb=- total=4760 ms
+[  6.647] early step_done p=0.50 (0 ms)
+[  6.660] turn 2: frame #4 age 276 ms, 1024x768, 54 KB -> deepseek:deepseek-flash
+[  7.437] cmd 2.1  click 452 354 left
+[  7.477] cmd 2.2  wait 800
+[  7.477] cmd 2.3  press cmd+n
+[  7.602]   posted: mouse_move(452.5,354.5) mouse_down(452.5,354.5) left mouse_up(452.5,354.5) left
+[  7.602]   gate: allow risk=0.00 (local, 25 ms) | obs=276 net=557 inf=125 line=95 disp=166 app=- fb=- total=1219 ms
+[  7.688] cmd 2.4  wait 1000
+[  7.689] cmd 2.5  type "Hello Bench 2026"
+[  7.689] cmd 2.6  wait 500
+[  7.720] cmd 2.7  inspect 0 0 1024 590
+[  8.404]   gate: allow | obs=276 net=557 inf=232 line=29 disp=927 app=- fb=- total=2021 ms
+[  8.836]   posted: key_down(cmd=0x37) flags=0x100000 key_down(n=0x2d) flags=0x100000 key_up(n=0x2d) flags=0x100000 key_up(cmd=0x37)
+[  8.836]   gate: allow risk=0.00 (local, 1 ms) | obs=276 net=557 inf=261 line=0 disp=1355 app=- fb=- total=2449 ms
+[  9.868]   gate: allow | obs=276 net=557 inf=265 line=208 disp=2179 app=- fb=- total=3485 ms
+
+[confirm] type "Hello Bench 2026"  (the focused element is unknown). Run it? [y/N] [  9.893]   posted: unicode('Hello Bench 2026')
+[  9.894]   gate: allow risk=0.00 (local, 4 ms) | obs=276 net=557 inf=473 line=0 disp=2204 app=- fb=- total=3511 ms
+[ 10.524]   gate: allow | obs=276 net=557 inf=474 line=0 disp=2835 app=- fb=- total=4141 ms
+[ 10.937]   gate: allow | obs=276 net=557 inf=474 line=30 disp=3217 app=- fb=- total=4554 ms
+[ 11.182] early step_done p=0.50 (0 ms)
+[ 11.183] turn 3: frame #7 age 84 ms, 1024x768, 47 KB -> deepseek:deepseek-flash
+[ 12.018] cmd 3.1  click 456 354 left
+[ 12.037] cmd 3.2  wait 800
+[ 12.059]   posted: mouse_move(456.5,354.5) mouse_down(456.5,354.5) left mouse_up(456.5,354.5) left
+[ 12.059]   gate: allow risk=0.00 (local, 3 ms) | obs=84 net=610 inf=121 line=105 disp=41 app=- fb=- total=961 ms
+[ 12.387] cmd 3.3  press cmd+space
+[ 12.449] cmd 3.4  wait 800
+[ 12.450] cmd 3.5  type "TextEdit"
+[ 12.450] cmd 3.6  wait 1000
+[ 12.450] cmd 3.7  press return
+[ 12.480] cmd 3.8  wait 1500
+[ 12.861]   gate: allow | obs=84 net=610 inf=226 line=18 disp=824 app=- fb=- total=1763 ms
+
+[confirm] press cmd+space  (the focused element is unknown). Run it? [y/N] [ 12.868]   posted: key_down(cmd=0x37) flags=0x100000 key_down(space=0x31) flags=0x100000 key_up(space=0x31) flags=0x100000 key_up(cmd=0x37)
+[ 12.868]   gate: allow risk=0.00 (local, 2 ms) | obs=84 net=610 inf=270 line=325 disp=481 app=- fb=- total=1770 ms
+[ 13.670]   gate: allow | obs=84 net=610 inf=657 line=0 disp=1220 app=- fb=- total=2572 ms
+[ 13.696]   posted: unicode('TextEdit')
+[ 13.696]   gate: allow risk=0.00 (local, 5 ms) | obs=84 net=610 inf=658 line=0 disp=1247 app=- fb=- total=2599 ms
+[ 14.711]   gate: allow | obs=84 net=610 inf=658 line=0 disp=2261 app=- fb=- total=3613 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [ 14.726]   posted: key_down(return=0x24) key_up(return=0x24)
+[ 14.727]   gate: allow risk=0.00 (local, 1 ms) | obs=84 net=610 inf=658 line=0 disp=2276 app=- fb=- total=3629 ms
+[ 16.230]   gate: allow | obs=84 net=610 inf=658 line=30 disp=3750 app=- fb=- total=5132 ms
+[ 17.746] early step_done p=0.50 (0 ms)
+[ 17.749] turn 4: frame #10 age 271 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[ 18.577] cmd 4.1  click 456 354 left
+[ 18.578] cmd 4.2  wait 800
+[ 18.578] cmd 4.3  press cmd+space
+[ 18.578] cmd 4.4  wait 800
+[ 18.599]   posted: mouse_move(456.5,354.5) mouse_down(456.5,354.5) left mouse_up(456.5,354.5) left
+[ 18.599]   gate: allow risk=0.00 (local, 1 ms) | obs=271 net=599 inf=93 line=138 disp=22 app=- fb=- total=1124 ms
+[ 18.609] cmd 4.5  type "TextEdit"
+[ 18.629] cmd 4.6  wait 1000
+[ 18.640] cmd 4.7  press return
+[ 18.656] cmd 4.8  wait 1500
+[ 19.428]   gate: allow | obs=271 net=599 inf=232 line=0 disp=851 app=- fb=- total=1953 ms
+
+[confirm] press cmd+space  (the focused element is unknown). Run it? [y/N] [ 19.599]   posted: key_down(cmd=0x37) flags=0x100000 key_down(space=0x31) flags=0x100000 key_up(space=0x31) flags=0x100000 key_up(cmd=0x37)
+[ 19.599]   gate: allow risk=0.00 (local, 1 ms) | obs=271 net=599 inf=232 line=0 disp=947 app=- fb=- total=2049 ms
+[ 20.509]   gate: allow | obs=271 net=599 inf=232 line=0 disp=1931 app=- fb=- total=3033 ms
+[ 20.523]   posted: unicode('TextEdit')
+[ 20.523]   gate: allow risk=0.00 (local, 1 ms) | obs=271 net=599 inf=245 line=18 disp=1914 app=- fb=- total=3048 ms
+[ 21.743]   gate: allow | obs=271 net=599 inf=263 line=20 disp=3114 app=- fb=- total=4268 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [ 21.766]   posted: key_down(return=0x24) key_up(return=0x24)
+[ 21.766]   gate: allow risk=0.00 (local, 1 ms) | obs=271 net=599 inf=283 line=11 disp=3126 app=- fb=- total=4290 ms
+[ 23.268]   gate: allow | obs=271 net=599 inf=294 line=16 disp=4612 app=- fb=- total=5792 ms
+[ 23.334] early step_done p=0.50 (0 ms)
+[ 23.335] turn 5: frame #13 age 122 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[ 24.610] cmd 5.1  click 456 354 left
+[ 24.611] cmd 5.2  wait 800
+[ 24.632] cmd 5.3  press cmd+n
+[ 24.632] cmd 5.4  wait 800
+[ 24.632]   posted: mouse_move(456.5,354.5) mouse_down(456.5,354.5) left mouse_up(456.5,354.5) left
+[ 24.633]   gate: allow risk=0.00 (local, 1 ms) | obs=122 net=568 inf=604 line=103 disp=23 app=- fb=- total=1421 ms
+[ 24.646] cmd 5.5  type "Hello Bench 2026"
+[ 24.692] cmd 5.6  wait 500
+[ 24.693] cmd 5.7  inspect 0 0 1024 590
+[ 25.602]   gate: allow | obs=122 net=568 inf=709 line=0 disp=991 app=- fb=- total=2390 ms
+[ 25.817]   posted: key_down(cmd=0x37) flags=0x100000 key_down(n=0x2d) flags=0x100000 key_up(n=0x2d) flags=0x100000 key_up(cmd=0x37)
+[ 25.871]   gate: allow risk=0.00 (local, 13 ms) | obs=122 net=568 inf=709 line=21 disp=1185 app=- fb=- total=2605 ms
+[ 26.674]   gate: allow | obs=122 net=568 inf=730 line=0 disp=2042 app=- fb=- total=3462 ms
+
+[confirm] type "Hello Bench 2026"  (the focused element is unknown). Run it? [y/N] [ 26.682]   posted: unicode('Hello Bench 2026')
+[ 26.682]   gate: allow risk=0.00 (local, 1 ms) | obs=122 net=568 inf=730 line=14 disp=2036 app=- fb=- total=3471 ms
+[ 27.184]   gate: allow | obs=122 net=568 inf=745 line=46 disp=2492 app=- fb=- total=3972 ms
+[ 27.202]   gate: allow | obs=122 net=568 inf=791 line=1 disp=2509 app=- fb=- total=3990 ms
+[ 28.704] early step_done p=0.50 (0 ms)
+[ 28.705] turn 6: frame #17 age 241 ms, 1024x768, 46 KB -> deepseek:deepseek-flash
+[ 29.502] cmd 6.1  click 455 354 left
+[ 29.508] cmd 6.2  wait 800
+[ 29.521]   posted: mouse_move(455.5,354.5) mouse_down(455.5,354.5) left mouse_up(455.5,354.5) left
+[ 29.521]   gate: allow risk=0.00 (local, 1 ms) | obs=241 net=678 inf=72 line=47 disp=20 app=- fb=- total=1058 ms
+[ 29.543] cmd 6.3  inspect 0 0 1024 590
+[ 30.324]   gate: allow | obs=241 net=678 inf=120 line=6 disp=816 app=- fb=- total=1860 ms
+[ 30.350]   gate: allow | obs=241 net=678 inf=125 line=34 disp=808 app=- fb=- total=1887 ms
+[ 31.859] early step_done p=0.50 (0 ms)
+[ 31.860] turn 7: frame #18 age 320 ms, 1024x768, 46 KB -> deepseek:deepseek-flash
+[ 32.696] cmd 7.1  click 455 354 left
+[ 32.707] cmd 7.2  wait 800
+[ 32.718]   posted: mouse_move(455.5,354.5) mouse_down(455.5,354.5) left mouse_up(455.5,354.5) left
+[ 32.718]   gate: allow risk=0.00 (local, 2 ms) | obs=320 net=618 inf=139 line=79 disp=22 app=- fb=- total=1178 ms
+[ 32.731] cmd 7.3  inspect 0 0 1024 590
+[ 33.519]   gate: allow | obs=320 net=618 inf=219 line=11 disp=812 app=- fb=- total=1980 ms
+[ 33.527]   gate: allow | obs=320 net=618 inf=230 line=24 disp=796 app=- fb=- total=1988 ms
+[ 35.028] early step_done p=0.50 (0 ms)
+[ 35.029] turn 8: frame #20 age 229 ms, 1024x768, 46 KB -> deepseek:deepseek-flash
+[ 36.076] cmd 8.1  click 455 354 left
+[ 36.077]   SKIPPED click 455 354 left: repeated
+[ 36.079] cmd 8.2  wait 800
+[ 36.107] cmd 8.3  inspect 0 0 1024 590
+[ 36.882]   gate: allow | obs=229 net=609 inf=439 line=3 disp=803 app=- fb=- total=2082 ms
+[ 36.890]   gate: allow | obs=229 net=609 inf=442 line=28 disp=783 app=- fb=- total=2091 ms
+[ 38.396] result: stuck after 8 turn(s), 48 command(s) [skipped a third attempt at the same actions: click 445 461]
+
+Per-action clocks (ms): obs=observation net=transport inf=inference line=writing the line disp=dispatch app=app response fb=feedback
+    #  command                               obs    net    inf   line   disp    app     fb  total
+-------------------------------------------------------------------------------------------------
+1.1    click 452 354 left                    453    756     88    139     24    322   4500   1459
+1.2    press cmd+space                       453    756    227      0     84    261   4500   1520
+1.3    type "TextEdit"                       453    756    227     10    132    202   4500   1578
+1.4    wait 800                              453    756    237    137    808      -      -   2392
+1.5    press return                          453    756    375      0    812      -      -   2396
+1.6    wait 1500                             453    756    375      0   2316      -      -   3900
+1.7    press cmd+n                           453    756    375      0   2365      -      -   3949
+1.8    wait 800                              453    756    375      0   3167      -      -   4751
+1.9    type "Hello Bench 2026"               453    756    375     24   3153      -      -   4760
+2.1    click 452 354 left                    276    557    125     95    166     85   3495   1219
+2.2    wait 800                              276    557    232     29    927      -      -   2021
+2.3    press cmd+n                           276    557    261      0   1355      -      -   2449
+2.4    wait 1000                             276    557    265    208   2179      -      -   3485
+2.5    type "Hello Bench 2026"               276    557    473      0   2204   1204     84   3511
+2.6    wait 500                              276    557    474      0   2835      -      -   4141
+2.7    inspect 0 0 1024 590                  276    557    474     30   3217      -      -   4554
+3.1    click 456 354 left                     84    610    121    105     41    937   4750    961
+3.2    wait 800                               84    610    226     18    824      -      -   1763
+3.3    press cmd+space                        84    610    270    325    481    128   4750   1770
+3.4    wait 800                               84    610    657      0   1220      -      -   2572
+3.5    type "TextEdit"                        84    610    658      0   1247      -      -   2599
+3.6    wait 1000                              84    610    658      0   2261      -      -   3613
+3.7    press return                           84    610    658      0   2276      -      -   3629
+3.8    wait 1500                              84    610    658     30   3750      -      -   5132
+4.1    click 456 354 left                    271    599     93    138     22   1218   3517   1124
+4.2    wait 800                              271    599    232      0    851      -      -   1953
+4.3    press cmd+space                       271    599    232      0    947    293   3517   2049
+4.4    wait 800                              271    599    232      0   1931      -      -   3033
+4.5    type "TextEdit"                       271    599    245     18   1914    537   2274   3048
+4.6    wait 1000                             271    599    263     20   3114      -      -   4268
+4.7    press return                          271    599    283     11   3126    755    813   4290
+4.8    wait 1500                             271    599    294     16   4612      -      -   5792
+5.1    click 456 354 left                    122    568    604    103     23      -      -   1421
+5.2    wait 800                              122    568    709      0    991      -      -   2390
+5.3    press cmd+n                           122    568    709     21   1185      -      -   2605
+5.4    wait 800                              122    568    730      0   2042      -      -   3462
+5.5    type "Hello Bench 2026"               122    568    730     14   2036      -      -   3471
+5.6    wait 500                              122    568    745     46   2492      -      -   3972
+5.7    inspect 0 0 1024 590                  122    568    791      1   2509      -      -   3990
+6.1    click 455 354 left                    241    678     72     47     20      -      -   1058
+6.2    wait 800                              241    678    120      6    816      -      -   1860
+6.3    inspect 0 0 1024 590                  241    678    125     34    808      -      -   1887
+7.1    click 455 354 left                    320    618    139     79     22      -      -   1178
+7.2    wait 800                              320    618    219     11    812      -      -   1980
+7.3    inspect 0 0 1024 590                  320    618    230     24    796      -      -   1988
+8.1    click 455 354 left                    229    609    374     65      1      -      -   1278
+8.2    wait 800                              229    609    439      3    803      -      -   2082
+8.3    inspect 0 0 1024 590                  229    609    442     28    783      -      -   2091
+
+capture: 114 grabs, 21 kept by change gate, last grab 31.3 ms, encode 2.5 ms
+log: /Users/runner/work/mac-agent-bench/mac-agent-bench/out/ffruns/20261216-035531-2d40fe.jsonl

@@ -1,0 +1,31 @@
+{
+ "task": "textedit",
+ "contestant": "freefall",
+ "rep": 3,
+ "rc": 0,
+ "wall_s": 60.1,
+ "judge_seen": [
+  "Hello Bench 2026"
+ ],
+ "success": true,
+ "model_calls": 15,
+ "http_errors": [],
+ "prompt_tokens": 29131,
+ "completion_tokens": 411,
+ "cache_hit_tokens": 0,
+ "images_sent": 0,
+ "models": [],
+ "base": "https://api.deepseek.com",
+ "ff_events": {
+  "session": 1,
+  "turn": 15,
+  "turn_done": 15,
+  "decision": 16,
+  "done_check": 1,
+  "timing": 69,
+  "run_done": 1
+ },
+ "count_source": "freefall telemetry (turn events)",
+ "agent_tail": "    783      -      -   1899\n15.1    click 460 259 left                     33    704    161    121     20      -      -   1038\n15.2    wait 800                               33    704    282      0    821      -      -   1840\n15.3    inspect 81 46 614 307                  33    704    282     42    788      -      -   1849\n\ncapture: 184 grabs, 34 kept by change gate, last grab 87.3 ms, encode 4.0 ms\nlog: /Users/runner/work/mac-agent-bench/mac-agent-bench/out/ffruns/20261216-035424-d3be7e.jsonl\n",
+ "freefall_commit": "818960335a6a40b18035f57f6173a510d3bdac7c"
+}

@@ -1,0 +1,114 @@
+{
+ "wall_ms": 16553,
+ "llmCalls": 8,
+ "usage": [
+  {
+   "prompt_tokens": 2294,
+   "completion_tokens": 44,
+   "total_tokens": 2338,
+   "prompt_tokens_details": {
+    "cached_tokens": 2048
+   },
+   "prompt_cache_hit_tokens": 2048,
+   "prompt_cache_miss_tokens": 246
+  },
+  {
+   "prompt_tokens": 2382,
+   "completion_tokens": 39,
+   "total_tokens": 2421,
+   "prompt_tokens_details": {
+    "cached_tokens": 2176
+   },
+   "prompt_cache_hit_tokens": 2176,
+   "prompt_cache_miss_tokens": 206
+  },
+  {
+   "prompt_tokens": 3509,
+   "completion_tokens": 75,
+   "total_tokens": 3584,
+   "prompt_tokens_details": {
+    "cached_tokens": 2304
+   },
+   "prompt_cache_hit_tokens": 2304,
+   "prompt_cache_miss_tokens": 1205
+  },
+  {
+   "prompt_tokens": 3738,
+   "completion_tokens": 90,
+   "total_tokens": 3828,
+   "prompt_tokens_details": {
+    "cached_tokens": 3584
+   },
+   "prompt_cache_hit_tokens": 3584,
+   "prompt_cache_miss_tokens": 154
+  },
+  {
+   "prompt_tokens": 3966,
+   "completion_tokens": 73,
+   "total_tokens": 4039,
+   "prompt_tokens_details": {
+    "cached_tokens": 3712
+   },
+   "prompt_cache_hit_tokens": 3712,
+   "prompt_cache_miss_tokens": 254
+  },
+  {
+   "prompt_tokens": 4226,
+   "completion_tokens": 54,
+   "total_tokens": 4280,
+   "prompt_tokens_details": {
+    "cached_tokens": 3968
+   },
+   "prompt_cache_hit_tokens": 3968,
+   "prompt_cache_miss_tokens": 258
+  },
+  {
+   "prompt_tokens": 4398,
+   "completion_tokens": 83,
+   "total_tokens": 4481,
+   "prompt_tokens_details": {
+    "cached_tokens": 4224
+   },
+   "prompt_cache_hit_tokens": 4224,
+   "prompt_cache_miss_tokens": 174
+  },
+  {
+   "prompt_tokens": 4551,
+   "completion_tokens": 70,
+   "total_tokens": 4621,
+   "prompt_tokens_details": {
+    "cached_tokens": 2176
+   },
+   "prompt_cache_hit_tokens": 2176,
+   "prompt_cache_miss_tokens": 2375
+  }
+ ],
+ "result": {
+  "status": "completed",
+  "summary": "已在文本编辑中新建文档「Untitled」并输入了 Hello Bench 2026。",
+  "ms": 16401,
+  "steps": 7,
+  "tokens": {
+   "promptTokens": 29064,
+   "completionTokens": 528,
+   "totalTokens": 29592
+  }
+ },
+ "events": [
+  "{\"type\":\"step\",\"step\":{\"n\":1,\"status\":\"running\",\"label\":\"打开「TextEdit」\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":1,\"status\":\"ok\",\"label\":\"打开「TextEdit」\",\"app\":\"TextEdit\",\"ms\":3324,\"detail\":\"已启动 TextEdit pid=1843\\n- window_id=31 pid=1843 app=\\\"TextEdit\\\" title=\\\"Untitled\\\" on_screen=true\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":2,\"status\":\"running\",\"label\":\"读取窗口界面\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":2,\"status\":\"ok\",\"label\":\"读取「TextEdit」界面\",\"app\":\"TextEdit\",\"ms\":315,\"detail\":\"完整界面树见下（window_id=31，共 47 个元素）\\n当前已选中：第 28 行 AXCheckBox「align left」（已选中/已打开的项不用再点）\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":3,\"status\":\"running\",\"label\":\"输入文字\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":3,\"status\":\"ok\",\"label\":\"在「First Text View」里输入\",\"app\":\"TextEdit\",\"ms\":872,\"foreground\":false,\"detail\":\"成功：✅ Set AXValue on [1] AXTextArea. Not committed: a multi-line AXTextArea has no end-of-edit gesture, so the app may never register the write.\\n当前已选中：第 28 行 AXCheckBox「align left」（已选中/已打开的项不用再点）\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":4,\"status\":\"running\",\"label\":\"输入文字\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":4,\"status\":\"ok\",\"label\":\"在「Hello Bench 2026」里输入\",\"app\":\"TextEdit\",\"ms\":2484,\"foreground\":false,\"detail\":\"成功：✅ Inserted 16 char(s) into [1] AXTextArea \\\"\\\".\\n当前已选中：第 28 行 AXCheckBox「align left」（已选中/已打开的项不用再点）\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":5,\"status\":\"running\",\"label\":\"快捷键 cmd+a\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":5,\"status\":\"ok\",\"label\":\"快捷键 cmd+a\",\"app\":\"TextEdit\",\"ms\":1827,\"foreground\":false,\"detail\":\"成功：cmd+a is the key equivalent of Edit > Select All. Key events do not reach a background app's menus, so no keys were sent. Invoked Edit > Select All through accessibility with the app in the background…\\n当前已选中：第 28 行 AXCheckBox「align left」（已选中/已打开的项不用再点）\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":6,\"status\":\"running\",\"label\":\"按键 delete\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":6,\"status\":\"ok\",\"label\":\"按键 delete\",\"app\":\"TextEdit\",\"ms\":1069,\"foreground\":false,\"detail\":\"成功：✅ Pressed delete on pid 1843.\\n当前已选中：第 28 行 AXCheckBox「align left」（已选中/已打开的项不用再点）\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":7,\"status\":\"running\",\"label\":\"输入文字\"}}",
+  "{\"type\":\"step\",\"step\":{\"n\":7,\"status\":\"ok\",\"label\":\"在「First Text View」里输入\",\"app\":\"TextEdit\",\"ms\":973,\"foreground\":false,\"detail\":\"成功：✅ Inserted 16 char(s) into [1] AXTextArea \\\"\\\".\\n当前已选中：第 28 行 AXCheckBox「align left」（已选中/已打开的项不用再点）\"}}",
+  "{\"type\":\"result\",\"result\":{\"status\":\"completed\",\"summary\":\"已在文本编辑中新建文档「Untitled」并输入了 Hello Bench 2026。\",\"ms\":16401,\"steps\":7,\"tokens\":{\"promptTokens\":29064,\"completionTokens\":528,\"totalTokens\":29592}}}"
+ ]
+}

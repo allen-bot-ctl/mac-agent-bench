@@ -1,0 +1,24 @@
+{
+ "task": "textedit",
+ "contestant": "supersky",
+ "rep": 4,
+ "rc": 0,
+ "wall_s": 10.6,
+ "judge_seen": [
+  "Hello Bench 2026"
+ ],
+ "success": true,
+ "model_calls": 4,
+ "http_errors": [],
+ "prompt_tokens": 11890,
+ "completion_tokens": 227,
+ "cache_hit_tokens": 9984,
+ "images_sent": 0,
+ "models": [],
+ "base": "https://api.deepseek.com",
+ "agent_status": "completed",
+ "agent_reason": "已打开文本编辑并新建了文档「Untitled」，在其中输入了 \"Hello Bench 2026\"。",
+ "steps": 3,
+ "agent_ms": 8989,
+ "agent_internal_calls": 4
+}

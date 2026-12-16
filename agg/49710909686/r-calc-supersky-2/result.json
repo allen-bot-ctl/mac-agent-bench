@@ -1,0 +1,31 @@
+{
+ "task": "calc",
+ "contestant": "supersky",
+ "rep": 2,
+ "rc": 0,
+ "wall_s": 17.9,
+ "judge_seen": [
+  "7",
+  "8",
+  "9",
+  "4",
+  "5",
+  "6",
+  "1",
+  "2"
+ ],
+ "success": true,
+ "model_calls": 4,
+ "http_errors": [],
+ "prompt_tokens": 11296,
+ "completion_tokens": 199,
+ "cache_hit_tokens": 8832,
+ "images_sent": 0,
+ "models": [],
+ "base": "https://api.deepseek.com",
+ "agent_status": "completed",
+ "agent_reason": "587+129=716，计算器显示结果为 716。",
+ "steps": 3,
+ "agent_ms": 16204,
+ "agent_internal_calls": 4
+}

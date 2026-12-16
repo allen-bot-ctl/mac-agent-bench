@@ -1,0 +1,348 @@
+[  0.000] freefall 0.2.0 | mode=LIVE | session 20261216-033403-19cc1a
+[  0.002] provider=deepseek:deepseek-flash decider=local
+[  0.323] capture: screencapturekit display 1 1024x768 pt @1x, <= 1280 px, 4 fps max, change-gated
+[  0.392] input tap on: Esc twice within 1 s stops everything; your input pauses the agent
+[  0.427] task: 打开计算器，算 587+129
+[  0.755] turn 1: frame #1 age 432 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[  1.768] cmd 1.1  click 454 354 left
+[  1.777] cmd 1.2  press cmd+space
+[  1.795]   posted: mouse_move(454.5,354.5) mouse_down(454.5,354.5) left mouse_up(454.5,354.5) left
+[  1.795]   gate: allow risk=0.00 (local, 0 ms) | obs=432 net=752 inf=120 line=141 disp=27 app=- fb=- total=1471 ms
+
+[confirm] press cmd+space  (the focused element is unknown). Run it? [y/N] [  1.840]   posted: key_down(cmd=0x37) flags=0x100000 key_down(space=0x31) flags=0x100000 key_up(space=0x31) flags=0x100000 key_up(cmd=0x37)
+[  1.840]   gate: allow risk=0.00 (local, 0 ms) | obs=432 net=752 inf=261 line=9 disp=63 app=- fb=- total=1517 ms
+[  1.876] cmd 1.3  type "Calculator"
+[  1.877] cmd 1.4  wait 800
+[  1.877] cmd 1.5  press return
+[  1.931]   posted: unicode('Calculator')
+[  1.931]   gate: allow risk=0.00 (local, 1 ms) | obs=432 net=752 inf=369 line=0 disp=55 app=- fb=- total=1608 ms
+[  1.932] cmd 1.6  wait 1200
+[  2.733]   gate: allow | obs=432 net=752 inf=370 line=0 disp=856 app=- fb=- total=2410 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [  2.736]   posted: key_down(return=0x24) key_up(return=0x24)
+[  2.736]   gate: allow risk=0.00 (local, 2 ms) | obs=432 net=752 inf=370 line=0 disp=859 app=- fb=- total=2413 ms
+[  3.938]   gate: allow | obs=432 net=752 inf=370 line=55 disp=2005 app=- fb=- total=3614 ms
+[  5.440] early step_done p=0.50 (0 ms)
+[  5.441] turn 2: frame #3 age 189 ms, 1024x768, 54 KB -> deepseek:deepseek-flash
+[  6.273] cmd 2.1  click 454 354 left
+[  6.273] cmd 2.2  wait 500
+[  6.291]   posted: mouse_move(454.5,354.5) mouse_down(454.5,354.5) left mouse_up(454.5,354.5) left
+[  6.291]   gate: allow risk=0.00 (local, 1 ms) | obs=189 net=631 inf=145 line=57 disp=17 app=- fb=- total=1039 ms
+[  6.298] cmd 2.3  press cmd+space
+[  6.298] cmd 2.4  wait 500
+[  6.316] cmd 2.5  type "Calculator"
+[  6.316] cmd 2.6  wait 800
+[  6.316] cmd 2.7  press return
+[  6.343] cmd 2.8  wait 1200
+[  6.793]   gate: allow | obs=189 net=631 inf=202 line=0 disp=519 app=- fb=- total=1542 ms
+
+[confirm] press cmd+space  (the focused element is unknown). Run it? [y/N] [  6.794]   posted: key_down(cmd=0x37) flags=0x100000 key_down(space=0x31) flags=0x100000 key_up(space=0x31) flags=0x100000 key_up(cmd=0x37)
+[  6.794]   gate: allow risk=0.00 (local, 1 ms) | obs=189 net=631 inf=202 line=24 disp=496 app=- fb=- total=1543 ms
+[  7.295]   gate: allow | obs=189 net=631 inf=227 line=0 disp=997 app=- fb=- total=2044 ms
+[  7.312]   posted: unicode('Calculator')
+[  7.312]   gate: allow risk=0.00 (local, 1 ms) | obs=189 net=631 inf=227 line=18 disp=996 app=- fb=- total=2060 ms
+[  8.113]   gate: allow | obs=189 net=631 inf=245 line=0 disp=1796 app=- fb=- total=2862 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [  8.114]   posted: key_down(return=0x24) key_up(return=0x24)
+[  8.114]   gate: allow risk=0.00 (local, 1 ms) | obs=189 net=631 inf=245 line=0 disp=1797 app=- fb=- total=2862 ms
+[  9.315]   gate: allow | obs=189 net=631 inf=245 line=27 disp=2972 app=- fb=- total=4064 ms
+[ 10.818] early step_done p=0.50 (0 ms)
+[ 10.818] turn 3: frame #6 age 135 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[ 11.773] cmd 3.1  click 454 354 left
+[ 11.781] cmd 3.2  wait 800
+[ 11.790]   posted: mouse_move(454.5,354.5) mouse_down(454.5,354.5) left mouse_up(454.5,354.5) left
+[ 11.790]   gate: allow risk=0.00 (local, 1 ms) | obs=135 net=634 inf=239 line=83 disp=17 app=- fb=- total=1107 ms
+[ 11.793] cmd 3.3  press cmd+space
+[ 11.805] cmd 3.4  wait 600
+[ 11.805] cmd 3.5  type "Calculator"
+[ 11.826] cmd 3.6  wait 800
+[ 11.826] cmd 3.7  press return
+[ 11.856] cmd 3.8  wait 1200
+[ 12.591]   gate: allow | obs=135 net=634 inf=322 line=8 disp=810 app=- fb=- total=1908 ms
+
+[confirm] press cmd+space  (the focused element is unknown). Run it? [y/N] [ 12.592]   posted: key_down(cmd=0x37) flags=0x100000 key_down(space=0x31) flags=0x100000 key_up(space=0x31) flags=0x100000 key_up(cmd=0x37)
+[ 12.592]   gate: allow risk=0.00 (local, 1 ms) | obs=135 net=634 inf=330 line=12 disp=799 app=- fb=- total=1909 ms
+[ 13.193]   gate: allow | obs=135 net=634 inf=342 line=12 disp=1388 app=- fb=- total=2511 ms
+[ 13.210]   posted: unicode('Calculator')
+[ 13.210]   gate: allow risk=0.00 (local, 0 ms) | obs=135 net=634 inf=354 line=0 disp=1404 app=- fb=- total=2527 ms
+[ 14.011]   gate: allow | obs=135 net=634 inf=363 line=12 disp=2185 app=- fb=- total=3328 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [ 14.018]   posted: key_down(return=0x24) key_up(return=0x24)
+[ 14.018]   gate: allow risk=0.00 (local, 1 ms) | obs=135 net=634 inf=375 line=0 disp=2192 app=- fb=- total=3336 ms
+[ 15.265]   gate: allow | obs=135 net=634 inf=393 line=13 disp=3409 app=- fb=- total=4582 ms
+[ 15.290] early step_done p=0.50 (0 ms)
+[ 15.292] turn 4: frame #10 age 560 ms, 1024x768, 39 KB -> deepseek:deepseek-flash
+[ 16.408] cmd 4.1  click 454 354 left
+[ 16.408] cmd 4.2  wait 800
+[ 16.408] cmd 4.3  press cmd+space
+[ 16.408] cmd 4.4  wait 600
+[ 16.422] cmd 4.5  type "Calculator"
+[ 16.425]   posted: mouse_move(454.5,354.5) mouse_down(454.5,354.5) left mouse_up(454.5,354.5) left
+[ 16.425]   gate: allow risk=0.00 (local, 1 ms) | obs=560 net=898 inf=162 line=59 disp=17 app=- fb=- total=1695 ms
+[ 16.463] cmd 4.6  wait 800
+[ 16.464] cmd 4.7  press return
+[ 16.469] cmd 4.8  wait 1200
+[ 17.230]   gate: allow | obs=560 net=898 inf=220 line=0 disp=822 app=- fb=- total=2500 ms
+
+[confirm] press cmd+space  (the focused element is unknown). Run it? [y/N] [ 17.230]   posted: key_down(cmd=0x37) flags=0x100000 key_down(space=0x31) flags=0x100000 key_up(space=0x31) flags=0x100000 key_up(cmd=0x37)
+[ 17.231]   gate: allow risk=0.00 (local, 2 ms) | obs=560 net=898 inf=221 line=0 disp=822 app=- fb=- total=2501 ms
+[ 17.832]   gate: allow | obs=560 net=898 inf=221 line=0 disp=1424 app=- fb=- total=3102 ms
+[ 17.867]   posted: unicode('Calculator')
+[ 17.867]   gate: allow risk=0.00 (local, 2 ms) | obs=560 net=898 inf=221 line=14 disp=1445 app=- fb=- total=3137 ms
+[ 19.228]   gate: allow | obs=560 net=898 inf=234 line=41 disp=2765 app=- fb=- total=4498 ms
+
+[confirm] press return  (the focused element is unknown). Run it? [y/N] [ 19.234]   posted: key_down(return=0x24) key_up(return=0x24)
+[ 19.234]   gate: allow risk=0.00 (local, 1 ms) | obs=560 net=898 inf=276 line=0 disp=2770 app=- fb=- total=4504 ms
+[ 20.438]   gate: allow | obs=560 net=898 inf=276 line=5 disp=3969 app=- fb=- total=5708 ms
+[ 20.457] early step_done p=0.50 (0 ms)
+[ 20.458] turn 5: frame #17 age 205 ms, 1024x768, 47 KB -> deepseek:deepseek-flash
+[ 21.289] cmd 5.1  click 454 354 left
+[ 21.301] cmd 5.2  wait 500
+[ 21.307]   posted: mouse_move(454.5,354.5) mouse_down(454.5,354.5) left mouse_up(454.5,354.5) left
+[ 21.307]   gate: allow risk=0.00 (local, 1 ms) | obs=205 net=650 inf=129 line=53 disp=18 app=- fb=- total=1055 ms
+[ 21.501] cmd 5.3  click 101 571 left
+[ 21.501] cmd 5.4  click 151 571 left
+[ 21.502] cmd 5.5  click 101 516 left
+[ 21.503] cmd 5.6  click 259 516 left
+[ 21.503] cmd 5.7  click 101 571 left
+[ 21.506] cmd 5.8  click 201 571 left
+[ 21.507] cmd 5.9  click 259 571 left
+[ 21.507] cmd 5.10  click 259 516 left
+[ 21.507] cmd 5.11  wait 500
+[ 21.527] cmd 5.12  inspect 61 268 246 292
+[ 21.808]   gate: allow | obs=205 net=650 inf=182 line=12 disp=507 app=- fb=- total=1557 ms
+[ 21.826]   posted: mouse_move(101.5,571.5) mouse_down(101.5,571.5) left mouse_up(101.5,571.5) left
+[ 21.841]   gate: allow risk=0.00 (local, 1 ms) | obs=205 net=650 inf=194 line=200 disp=324 app=- fb=- total=1574 ms
+[ 21.879]   posted: mouse_move(151.5,571.5) mouse_down(151.5,571.5) left mouse_up(151.5,571.5) left
+[ 21.881]   gate: allow risk=0.00 (local, 1 ms) | obs=205 net=650 inf=395 line=0 disp=377 app=- fb=- total=1627 ms
+[ 21.904]   posted: mouse_move(101.5,516.5) mouse_down(101.5,516.5) left mouse_up(101.5,516.5) left
+[ 21.904]   gate: allow risk=0.00 (local, 1 ms) | obs=205 net=650 inf=395 line=0 disp=402 app=- fb=- total=1652 ms
+[ 21.923]   posted: mouse_move(259.5,516.5) mouse_down(259.5,516.5) left mouse_up(259.5,516.5) left
+[ 21.923]   gate: allow risk=0.00 (local, 1 ms) | obs=205 net=650 inf=396 line=0 disp=420 app=- fb=- total=1671 ms
+[ 21.942]   posted: mouse_move(101.5,571.5) mouse_down(101.5,571.5) left mouse_up(101.5,571.5) left
+[ 21.943]   gate: allow risk=0.00 (local, 1 ms) | obs=205 net=650 inf=396 line=0 disp=439 app=- fb=- total=1691 ms
+[ 21.965]   posted: mouse_move(201.5,571.5) mouse_down(201.5,571.5) left mouse_up(201.5,571.5) left
+[ 21.965]   gate: allow risk=0.00 (local, 1 ms) | obs=205 net=650 inf=399 line=0 disp=459 app=- fb=- total=1714 ms
+[ 21.984]   posted: mouse_move(259.5,571.5) mouse_down(259.5,571.5) left mouse_up(259.5,571.5) left
+[ 21.984]   gate: allow risk=0.00 (local, 1 ms) | obs=205 net=650 inf=400 line=0 disp=477 app=- fb=- total=1732 ms
+[ 22.001]   posted: mouse_move(259.5,516.5) mouse_down(259.5,516.5) left mouse_up(259.5,516.5) left
+[ 22.001]   gate: allow risk=0.00 (local, 0 ms) | obs=205 net=650 inf=400 line=0 disp=495 app=- fb=- total=1750 ms
+[ 22.503]   gate: allow | obs=205 net=650 inf=400 line=0 disp=996 app=- fb=- total=2251 ms
+[ 22.881]   gate: allow | obs=205 net=650 inf=401 line=19 disp=1355 app=- fb=- total=2630 ms
+[ 24.382] early step_done p=0.50 (0 ms)
+[ 24.383] turn 6: frame #19 age 100 ms, 1024x768, 48 KB -> deepseek:deepseek-flash
+[ 25.283] cmd 6.1  click 454 354 left
+[ 25.285] cmd 6.2  wait 500
+[ 25.294] cmd 6.3  click 151 516 left
+[ 25.362]   posted: mouse_move(454.5,354.5) mouse_down(454.5,354.5) left mouse_up(454.5,354.5) left
+[ 25.366]   gate: allow risk=0.00 (local, 1 ms) | obs=100 net=609 inf=137 line=154 disp=26 app=- fb=- total=1027 ms
+[ 25.368] cmd 6.4  click 101 571 left
+[ 25.368] cmd 6.5  click 151 571 left
+[ 25.369] cmd 6.6  click 101 516 left
+[ 25.370] cmd 6.7  click 259 516 left
+[ 25.378] cmd 6.8  click 101 571 left
+[ 25.384] cmd 6.9  click 201 571 left
+[ 25.387] cmd 6.10  click 259 571 left
+[ 25.398] cmd 6.11  wait 500
+[ 25.867]   gate: allow | obs=100 net=609 inf=293 line=0 disp=582 app=- fb=- total=1585 ms
+[ 25.885]   posted: mouse_move(151.5,516.5) mouse_down(151.5,516.5) left mouse_up(151.5,516.5) left
+[ 25.885]   gate: allow risk=0.00 (local, 1 ms) | obs=100 net=609 inf=296 line=6 disp=591 app=- fb=- total=1603 ms
+[ 25.980]   posted: mouse_move(101.5,571.5) mouse_down(101.5,571.5) left mouse_up(101.5,571.5) left
+[ 25.983]   gate: allow risk=0.00 (local, 1 ms) | obs=100 net=609 inf=302 line=74 disp=612 app=- fb=- total=1698 ms
+[ 26.002]   posted: mouse_move(151.5,571.5) mouse_down(151.5,571.5) left mouse_up(151.5,571.5) left
+[ 26.002]   gate: allow risk=0.00 (local, 1 ms) | obs=100 net=609 inf=376 line=0 disp=634 app=- fb=- total=1720 ms
+[ 26.019]   posted: mouse_move(101.5,516.5) mouse_down(101.5,516.5) left mouse_up(101.5,516.5) left
+[ 26.019]   gate: allow risk=0.00 (local, 1 ms) | obs=100 net=609 inf=377 line=0 disp=650 app=- fb=- total=1737 ms
+[ 26.043]   posted: mouse_move(259.5,516.5) mouse_down(259.5,516.5) left mouse_up(259.5,516.5) left
+[ 26.049]   gate: allow risk=0.00 (local, 1 ms) | obs=100 net=609 inf=377 line=1 disp=673 app=- fb=- total=1760 ms
+[ 26.070]   posted: mouse_move(101.5,571.5) mouse_down(101.5,571.5) left mouse_up(101.5,571.5) left
+[ 26.070]   gate: allow risk=0.00 (local, 2 ms) | obs=100 net=609 inf=379 line=6 disp=693 app=- fb=- total=1787 ms
+[ 26.088]   posted: mouse_move(201.5,571.5) mouse_down(201.5,571.5) left mouse_up(201.5,571.5) left
+[ 26.088]   gate: allow risk=0.00 (local, 3 ms) | obs=100 net=609 inf=386 line=6 disp=704 app=- fb=- total=1806 ms
+[ 26.106]   posted: mouse_move(259.5,571.5) mouse_down(259.5,571.5) left mouse_up(259.5,571.5) left
+[ 26.107]   gate: allow risk=0.00 (local, 1 ms) | obs=100 net=609 inf=393 line=2 disp=720 app=- fb=- total=1824 ms
+[ 26.611]   gate: allow | obs=100 net=609 inf=396 line=10 disp=1212 app=- fb=- total=2328 ms
+[ 28.117] early step_done p=0.50 (0 ms)
+[ 28.120] turn 7: frame #20 age 331 ms, 1024x768, 49 KB -> deepseek:deepseek-flash
+[ 29.131] cmd 7.1  click 454 354 left
+[ 29.133] cmd 7.2  wait 500
+[ 29.149] cmd 7.3  click 151 516 left
+[ 29.157] cmd 7.4  click 101 571 left
+[ 29.173] cmd 7.5  click 151 571 left
+[ 29.209]   posted: mouse_move(454.5,354.5) mouse_down(454.5,354.5) left mouse_up(454.5,354.5) left
+[ 29.209]   gate: allow risk=0.00 (local, 8 ms) | obs=331 net=644 inf=166 line=202 disp=79 app=- fb=- total=1423 ms
+[ 29.217] cmd 7.6  click 259 516 left
+[ 29.218] cmd 7.7  click 101 516 left
+[ 29.219] cmd 7.8  click 151 516 left
+[ 29.222] cmd 7.9  click 201 571 left
+[ 29.222] cmd 7.10  click 259 571 left
+[ 29.234] cmd 7.11  wait 500
+[ 29.710]   gate: allow | obs=331 net=644 inf=370 line=2 disp=576 app=- fb=- total=1924 ms
+[ 29.727]   posted: mouse_move(151.5,516.5) mouse_down(151.5,516.5) left mouse_up(151.5,516.5) left
+[ 29.727]   gate: allow risk=0.00 (local, 2 ms) | obs=331 net=644 inf=372 line=16 disp=578 app=- fb=- total=1942 ms
+[ 29.744]   posted: mouse_move(101.5,571.5) mouse_down(101.5,571.5) left mouse_up(101.5,571.5) left
+[ 29.744]   gate: allow risk=0.00 (local, 2 ms) | obs=331 net=644 inf=388 line=7 disp=587 app=- fb=- total=1958 ms
+[ 29.763]   posted: mouse_move(151.5,571.5) mouse_down(151.5,571.5) left mouse_up(151.5,571.5) left
+[ 29.763]   gate: allow risk=0.00 (local, 2 ms) | obs=331 net=644 inf=396 line=16 disp=590 app=- fb=- total=1977 ms
+[ 29.781]   posted: mouse_move(259.5,516.5) mouse_down(259.5,516.5) left mouse_up(259.5,516.5) left
+[ 29.781]   gate: allow risk=0.00 (local, 1 ms) | obs=331 net=644 inf=412 line=43 disp=565 app=- fb=- total=1996 ms
+[ 29.799]   posted: mouse_move(101.5,516.5) mouse_down(101.5,516.5) left mouse_up(101.5,516.5) left
+[ 29.799]   gate: allow risk=0.00 (local, 1 ms) | obs=331 net=644 inf=456 line=1 disp=582 app=- fb=- total=2014 ms
+[ 29.815]   posted: mouse_move(151.5,516.5) mouse_down(151.5,516.5) left mouse_up(151.5,516.5) left
+[ 29.815]   gate: allow risk=0.00 (local, 1 ms) | obs=331 net=644 inf=458 line=0 disp=596 app=- fb=- total=2030 ms
+[ 29.832]   posted: mouse_move(201.5,571.5) mouse_down(201.5,571.5) left mouse_up(201.5,571.5) left
+[ 29.832]   gate: allow risk=0.00 (local, 1 ms) | obs=331 net=644 inf=458 line=3 disp=610 app=- fb=- total=2046 ms
+[ 29.848]   posted: mouse_move(259.5,571.5) mouse_down(259.5,571.5) left mouse_up(259.5,571.5) left
+[ 29.848]   gate: allow risk=0.00 (local, 3 ms) | obs=331 net=644 inf=461 line=0 disp=626 app=- fb=- total=2062 ms
+[ 30.349]   gate: allow | obs=331 net=644 inf=461 line=12 disp=1115 app=- fb=- total=2564 ms
+[ 31.858] early step_done p=0.50 (0 ms)
+[ 31.859] turn 8: frame #22 age 314 ms, 1024x768, 49 KB -> deepseek:deepseek-flash
+[ 32.691] cmd 8.1  click 454 354 left
+[ 32.704] cmd 8.2  wait 500
+[ 32.709]   posted: mouse_move(454.5,354.5) mouse_down(454.5,354.5) left mouse_up(454.5,354.5) left
+[ 32.709]   gate: allow risk=0.00 (local, 1 ms) | obs=314 net=599 inf=173 line=60 disp=18 app=- fb=- total=1165 ms
+[ 32.714] cmd 8.3  click 151 516 left
+[ 32.721] cmd 8.4  click 101 571 left
+[ 32.759] cmd 8.5  click 151 571 left
+[ 32.759] cmd 8.6  click 259 516 left
+[ 32.767] cmd 8.7  click 101 516 left
+[ 32.782] cmd 8.8  click 151 516 left
+[ 32.795] cmd 8.9  click 201 571 left
+[ 32.803] cmd 8.10  click 259 571 left
+[ 32.817] cmd 8.11  wait 500
+[ 33.210]   gate: allow | obs=314 net=599 inf=233 line=13 disp=506 app=- fb=- total=1666 ms
+[ 33.226]   posted: mouse_move(151.5,516.5) mouse_down(151.5,516.5) left mouse_up(151.5,516.5) left
+[ 33.226]   gate: allow risk=0.00 (local, 1 ms) | obs=314 net=599 inf=246 line=10 disp=512 app=- fb=- total=1682 ms
+[ 33.243]   posted: mouse_move(101.5,571.5) mouse_down(101.5,571.5) left mouse_up(101.5,571.5) left
+[ 33.243]   gate: allow risk=0.00 (local, 1 ms) | obs=314 net=599 inf=257 line=7 disp=522 app=- fb=- total=1699 ms
+[ 33.259]   posted: mouse_move(151.5,571.5) mouse_down(151.5,571.5) left mouse_up(151.5,571.5) left
+[ 33.259]   gate: allow risk=0.00 (local, 1 ms) | obs=314 net=599 inf=264 line=38 disp=500 app=- fb=- total=1715 ms
+[ 33.276]   posted: mouse_move(259.5,516.5) mouse_down(259.5,516.5) left mouse_up(259.5,516.5) left
+[ 33.276]   gate: allow risk=0.00 (local, 1 ms) | obs=314 net=599 inf=302 line=0 disp=517 app=- fb=- total=1732 ms
+[ 33.292]   posted: mouse_move(101.5,516.5) mouse_down(101.5,516.5) left mouse_up(101.5,516.5) left
+[ 33.292]   gate: allow risk=0.00 (local, 1 ms) | obs=314 net=599 inf=302 line=8 disp=525 app=- fb=- total=1748 ms
+[ 33.308]   posted: mouse_move(151.5,516.5) mouse_down(151.5,516.5) left mouse_up(151.5,516.5) left
+[ 33.308]   gate: allow risk=0.00 (local, 1 ms) | obs=314 net=599 inf=310 line=14 disp=527 app=- fb=- total=1764 ms
+[ 33.325]   posted: mouse_move(201.5,571.5) mouse_down(201.5,571.5) left mouse_up(201.5,571.5) left
+[ 33.325]   gate: allow risk=0.00 (local, 1 ms) | obs=314 net=599 inf=324 line=13 disp=530 app=- fb=- total=1781 ms
+[ 33.341]   posted: mouse_move(259.5,571.5) mouse_down(259.5,571.5) left mouse_up(259.5,571.5) left
+[ 33.341]   gate: allow risk=0.00 (local, 1 ms) | obs=314 net=599 inf=337 line=8 disp=539 app=- fb=- total=1797 ms
+[ 33.843]   gate: allow | obs=314 net=599 inf=345 line=14 disp=1026 app=- fb=- total=2298 ms
+[ 35.344] early step_done p=0.50 (0 ms)
+[ 35.344] turn 9: frame #24 age 95 ms, 1024x768, 49 KB -> deepseek:deepseek-flash
+[ 36.284] cmd 9.1  click 454 354 left
+[ 36.285]   SKIPPED click 454 354 left: repeated
+[ 36.306] cmd 9.2  wait 500
+[ 36.327] cmd 9.3  click 151 516 left
+[ 36.360] cmd 9.4  click 101 571 left
+[ 36.370] cmd 9.5  click 151 571 left
+[ 36.381] cmd 9.6  click 259 516 left
+[ 36.390] cmd 9.7  click 101 516 left
+[ 36.402] cmd 9.8  click 151 516 left
+[ 36.421] cmd 9.9  click 201 571 left
+[ 36.427] cmd 9.10  click 259 571 left
+[ 36.436] cmd 9.11  wait 500
+[ 36.810]   gate: allow | obs=95 net=712 inf=229 line=22 disp=504 app=- fb=- total=1562 ms
+[ 36.810]   SKIPPED click 151 516 left: repeated
+[ 36.810]   SKIPPED click 101 571 left: repeated
+[ 36.810]   SKIPPED click 151 571 left: repeated
+[ 36.810]   SKIPPED click 259 516 left: repeated
+[ 36.810]   SKIPPED click 101 516 left: repeated
+[ 36.810]   SKIPPED click 151 516 left: repeated
+[ 36.810]   SKIPPED click 201 571 left: repeated
+[ 36.810]   SKIPPED click 259 571 left: repeated
+[ 37.314]   gate: allow | obs=95 net=712 inf=372 line=9 disp=878 app=- fb=- total=2066 ms
+[ 38.822] result: stuck after 9 turn(s), 86 command(s) [skipped a third attempt at the same actions: click 444 462; click 148 672; click 99 744; click 148 744; click 253 672; click 99 672; click 148 672; click 197 744; click 253 744]
+
+Per-action clocks (ms): obs=observation net=transport inf=inference line=writing the line disp=dispatch app=app response fb=feedback
+    #  command                               obs    net    inf   line   disp    app     fb  total
+-------------------------------------------------------------------------------------------------
+1.1    click 454 354 left                    432    752    120    141     27    431   3214   1471
+1.2    press cmd+space                       432    752    261      9     63    386   3214   1517
+1.3    type "Calculator"                     432    752    369      0     55    295   3214   1608
+1.4    wait 800                              432    752    370      0    856      -      -   2410
+1.5    press return                          432    752    370      0    859      -      -   2413
+1.6    wait 1200                             432    752    370     55   2005      -      -   3614
+2.1    click 454 354 left                    189    631    145     57     17    827   3700   1039
+2.2    wait 500                              189    631    202      0    519      -      -   1542
+2.3    press cmd+space                       189    631    202     24    496    324   3700   1543
+2.4    wait 500                              189    631    227      0    997      -      -   2044
+2.5    type "Calculator"                     189    631    227     18    996      -      -   2060
+2.6    wait 800                              189    631    245      0   1796      -      -   2862
+2.7    press return                          189    631    245      0   1797      -      -   2862
+2.8    wait 1200                             189    631    245     27   2972      -      -   4064
+3.1    click 454 354 left                    135    634    239     83     17    926   2574   1107
+3.2    wait 800                              135    634    322      8    810      -      -   1908
+3.3    press cmd+space                       135    634    330     12    799    124   2574   1909
+3.4    wait 600                              135    634    342     12   1388      -      -   2511
+3.5    type "Calculator"                     135    634    354      0   1404    533   1547   2527
+3.6    wait 800                              135    634    363     12   2185      -      -   3328
+3.7    press return                          135    634    375      0   2192    711    560   3336
+3.8    wait 1200                             135    634    393     13   3409      -      -   4582
+4.1    click 454 354 left                    560    898    162     59     17    187   3845   1695
+4.2    wait 800                              560    898    220      0    822      -      -   2500
+4.3    press cmd+space                       560    898    221      0    822    401   2825   2501
+4.4    wait 600                              560    898    221      0   1424      -      -   3102
+4.5    type "Calculator"                     560    898    221     14   1445    438   2152   3137
+4.6    wait 800                              560    898    234     41   2765      -      -   4498
+4.7    press return                          560    898    276      0   2770     34   1190   4504
+4.8    wait 1200                             560    898    276      5   3969      -      -   5708
+5.1    click 454 354 left                    205    650    129     53     18      -      -   1055
+5.2    wait 500                              205    650    182     12    507      -      -   1557
+5.3    click 101 571 left                    205    650    194    200    324      -      -   1574
+5.4    click 151 571 left                    205    650    395      0    377      -      -   1627
+5.5    click 101 516 left                    205    650    395      0    402      -      -   1652
+5.6    click 259 516 left                    205    650    396      0    420      -      -   1671
+5.7    click 101 571 left                    205    650    396      0    439      -      -   1691
+5.8    click 201 571 left                    205    650    399      0    459      -      -   1714
+5.9    click 259 571 left                    205    650    400      0    477      -      -   1732
+5.10   click 259 516 left                    205    650    400      0    495      -      -   1750
+5.11   wait 500                              205    650    400      0    996      -      -   2251
+5.12   inspect 61 268 246 292                205    650    401     19   1355      -      -   2630
+6.1    click 454 354 left                    100    609    137    154     26      -      -   1027
+6.2    wait 500                              100    609    293      0    582      -      -   1585
+6.3    click 151 516 left                    100    609    296      6    591      -      -   1603
+6.4    click 101 571 left                    100    609    302     74    612      -      -   1698
+6.5    click 151 571 left                    100    609    376      0    634      -      -   1720
+6.6    click 101 516 left                    100    609    377      0    650      -      -   1737
+6.7    click 259 516 left                    100    609    377      1    673      -      -   1760
+6.8    click 101 571 left                    100    609    379      6    693      -      -   1787
+6.9    click 201 571 left                    100    609    386      6    704      -      -   1806
+6.10   click 259 571 left                    100    609    393      2    720      -      -   1824
+6.11   wait 500                              100    609    396     10   1212      -      -   2328
+7.1    click 454 354 left                    331    644    166    202     79      -      -   1423
+7.2    wait 500                              331    644    370      2    576      -      -   1924
+7.3    click 151 516 left                    331    644    372     16    578      -      -   1942
+7.4    click 101 571 left                    331    644    388      7    587      -      -   1958
+7.5    click 151 571 left                    331    644    396     16    590      -      -   1977
+7.6    click 259 516 left                    331    644    412     43    565      -      -   1996
+7.7    click 101 516 left                    331    644    456      1    582      -      -   2014
+7.8    click 151 516 left                    331    644    458      0    596      -      -   2030
+7.9    click 201 571 left                    331    644    458      3    610      -      -   2046
+7.10   click 259 571 left                    331    644    461      0    626      -      -   2062
+7.11   wait 500                              331    644    461     12   1115      -      -   2564
+8.1    click 454 354 left                    314    599    173     60     18      -      -   1165
+8.2    wait 500                              314    599    233     13    506      -      -   1666
+8.3    click 151 516 left                    314    599    246     10    512      -      -   1682
+8.4    click 101 571 left                    314    599    257      7    522      -      -   1699
+8.5    click 151 571 left                    314    599    264     38    500      -      -   1715
+8.6    click 259 516 left                    314    599    302      0    517      -      -   1732
+8.7    click 101 516 left                    314    599    302      8    525      -      -   1748
+8.8    click 151 516 left                    314    599    310     14    527      -      -   1764
+8.9    click 201 571 left                    314    599    324     13    530      -      -   1781
+8.10   click 259 571 left                    314    599    337      8    539      -      -   1797
+8.11   wait 500                              314    599    345     14   1026      -      -   2298
+9.1    click 454 354 left                     95    712    128    100      1      -      -   1036
+9.2    wait 500                               95    712    229     22    504      -      -   1562
+9.3    click 151 516 left                     95    712    251     21    483      -      -   1562
+9.4    click 101 571 left                     95    712    272     32    450      -      -   1562
+9.5    click 151 571 left                     95    712    304     10    440      -      -   1562
+9.6    click 259 516 left                     95    712    315     10    430      -      -   1562
+9.7    click 101 516 left                     95    712    325     10    420      -      -   1562
+9.8    click 151 516 left                     95    712    335     12    408      -      -   1562
+9.9    click 201 571 left                     95    712    347     19    389      -      -   1562
+9.10   click 259 571 left                     95    712    366      5    384      -      -   1562
+9.11   wait 500                               95    712    372      9    878      -      -   2066
+
+capture: 121 grabs, 25 kept by change gate, last grab 27.6 ms, encode 4.1 ms
+log: /Users/runner/work/mac-agent-bench/mac-agent-bench/out/ffruns/20261216-033403-19cc1a.jsonl
