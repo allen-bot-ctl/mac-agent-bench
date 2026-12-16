@@ -1,0 +1,115 @@
+name: supersky-020
+# SuperSky 0.2.0 §8 验收（私有仓库 macOS job 因账户计费被拒，改在本公开仓库免费跑）。
+# 已编译的 app 放在私有仓库 super-sky 的草稿 release（bench-020）里，用 secrets.SUPERSKY_READ_TOKEN 下载，job 结束删除；
+# 不进本仓库、不进 artifacts（artifacts 只有 JSONL 与判分结果）。DeepSeek Key 只来自 secrets，
+# 只写进 RUNNER_TEMP 下的临时 user-data，跑完即删，不上传。
+on:
+  workflow_dispatch:
+    inputs:
+      asset_tag:
+        default: bench-020
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: calc, trials: 5, task: "打开计算器，算 587+129", allow: com.apple.calculator, judge: com.apple.calculator, expect: "716" }
+          - { id: textedit, trials: 1, task: "在文本编辑的新文档里输入 hello supersky，不要保存", allow: com.apple.TextEdit, judge: com.apple.TextEdit, expect: "hello supersky" }
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 取已编译的 SuperSky 0.2.0（arm64，私有仓库草稿 release）并 ad-hoc 签名
+        env:
+          GH_TOKEN: ${{ secrets.SUPERSKY_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          AID=$(gh api repos/allen-bot-ctl/super-sky/releases --jq '.[] | select(.name | startswith("${{ inputs.asset_tag }}")) | .assets[] | select(.name == "SuperSky-0.2.0-bench-arm64.tar.gz") | .id' | head -1)
+          gh api -H "Accept: application/octet-stream" "repos/allen-bot-ctl/super-sky/releases/assets/$AID" > "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.tar.gz"
+          ls -l "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.tar.gz"
+          mkdir -p "$RUNNER_TEMP/app" && tar xzf "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.tar.gz" -C "$RUNNER_TEMP/app"
+          xattr -cr "$RUNNER_TEMP/app/SuperSky.app"
+          codesign -s - -f --deep "$RUNNER_TEMP/app/SuperSky.app"
+          plutil -p "$RUNNER_TEMP/app/SuperSky.app/Contents/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString'
+      - name: 授权（辅助功能 + 屏幕录制）与环境
+        run: |
+          set -euo pipefail
+          swiftc -O supersky020/AxRead.swift -o "$RUNNER_TEMP/axread"
+          bash supersky020/grant.sh "$RUNNER_TEMP/app/SuperSky.app" "$RUNNER_TEMP/axread"
+          echo "ENV: macOS $(sw_vers -productVersion) $(uname -m) locale=$(defaults read -g AppleLocale 2>/dev/null) lang=$(defaults read -g AppleLanguages 2>/dev/null | tr -d ' \n')"
+          mdls -name kMDItemCFBundleIdentifier /System/Applications/Calculator.app /System/Applications/TextEdit.app || true
+      - name: 跑 ${{ matrix.trials }} 次（串行，每次单独计时判分）
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          TASK: ${{ matrix.task }}
+          ALLOW: ${{ matrix.allow }}
+        run: |
+          set -uo pipefail
+          KEYF="$RUNNER_TEMP/k.tmp"; umask 077; printf '%s' "$DEEPSEEK_API_KEY" > "$KEYF"; unset DEEPSEEK_API_KEY
+          APPBIN="$RUNNER_TEMP/app/SuperSky.app/Contents/MacOS/SuperSky"
+          for i in $(seq 1 ${{ matrix.trials }}); do
+            OUT="$RUNNER_TEMP/out/${{ matrix.id }}-$i"; mkdir -p "$OUT"
+            UD="$RUNNER_TEMP/ud-$i"; rm -rf "$UD"; mkdir -p "$UD"
+            cp "$KEYF" "$UD/api-key"; chmod 600 "$UD/api-key"
+            printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
+            osascript -e 'quit app "Calculator"' 2>/dev/null; osascript -e 'quit app "TextEdit" saving no' 2>/dev/null; killall Calculator TextEdit 2>/dev/null; sleep 2
+            SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW="$ALLOW" perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "$TASK" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
+            code=$?
+            echo "trial=$i exit=$code" | tee "$OUT/exit.txt"
+            tail -3 "$OUT/stdout.txt"
+            LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-)
+            [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
+            sleep 1
+            "$RUNNER_TEMP/axread" "${{ matrix.judge }}" > "$OUT/judge.json" 2>/dev/null || true
+            python3 supersky020/judge.py "$OUT" "${{ matrix.expect }}" "${{ matrix.id }}-$i"
+            rm -rf "$UD"
+          done
+          rm -f "$KEYF"
+          ls -d "$RUNNER_TEMP"/ud-* 2>/dev/null | wc -l | sed 's/^ */ud_dirs_left=/'
+      - name: Key 检查（要上传的文件）
+        if: always()
+        env:
+          K: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          hits=$(grep -rlF -- "$K" "$RUNNER_TEMP/out" 2>/dev/null | wc -l | tr -d ' ')
+          ud=$(find "$RUNNER_TEMP/out" -name api-key -o -name settings.json | wc -l | tr -d ' ')
+          echo "key_hits_in_artifact=$hits user_data_files=$ud"
+          [ "$hits" = 0 ] && [ "$ud" = 0 ]
+      - name: 删除 app 与非 JSON 文件（artifacts 只留 JSONL 与判分结果）
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/app" "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.tar.gz" "$RUNNER_TEMP"/ud-*
+          tail -n 3 "$RUNNER_TEMP"/out/*/stdout.txt 2>/dev/null || true
+          find "$RUNNER_TEMP/out" -type f ! -name '*.jsonl' ! -name 'judge.json' ! -name 'result.json' -delete
+          find "$RUNNER_TEMP/out" -type f | sed 's|.*/out/||'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supersky020-${{ matrix.id }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 1
+  keycheck:
+    needs: bench
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 全部 artifacts 与 job 日志按 Key grep（零命中）
+        env:
+          GH_TOKEN: ${{ github.token }}
+          K: ${{ secrets.DEEPSEEK_API_KEY }}
+          R: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+        run: |
+          set -u
+          mkdir -p a l
+          gh run download "$RUN" -R "$R" -D a || true
+          for j in $(gh api "repos/$R/actions/runs/$RUN/jobs" --jq '.jobs[] | select(.name != "keycheck") | .id'); do gh api "repos/$R/actions/jobs/$j/logs" > "l/$j.txt" 2>/dev/null || true; done
+          echo "artifact_files=$(find a -type f | wc -l | tr -d ' ') log_files=$(ls l | wc -l | tr -d ' ') log_bytes=$(cat l/* | wc -c)"
+          ah=$(grep -rlF -- "$K" a 2>/dev/null | wc -l | tr -d ' '); lh=$(grep -rlF -- "$K" l 2>/dev/null | wc -l | tr -d ' ')
+          ud=$(find a -name 'api-key' -o -name 'settings.json' | wc -l | tr -d ' ')
+          echo "key_hits artifacts=$ah logs=$lh user_data_files_in_artifacts=$ud" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$ah" = 0 ] && [ "$lh" = 0 ] && [ "$ud" = 0 ]
