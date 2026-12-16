@@ -82,7 +82,7 @@ jobs:
             printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
             START=$(date +%s); T0=$(python3 -c 'import time;print(int(time.time()*1000))')
             SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW="$ALLOW" perl -e 'alarm 600; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "$TASK" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
-            code=$?; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
+            code=$?; echo "exit=$code"; tail -c 600 "$OUT/stdout.txt"; tail -c 600 "$OUT/stderr.txt"; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
             kill -TERM $FP; wait $FP 2>/dev/null
             [ $code -ne 0 ] && { echo "trial=$i exit=$code（600 s 强制结束或崩溃）判失败"; pkill -f SuperSky.app; }
             LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-); [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
@@ -126,7 +126,7 @@ jobs:
             printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
             T0=$(python3 -c 'import time;print(int(time.time()*1000))')
             SUPERSKY_THINKING=off SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW=com.apple.calculator perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "打开计算器，算 587+129" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
-            code=$?; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
+            code=$?; echo "exit=$code"; tail -c 600 "$OUT/stdout.txt"; tail -c 600 "$OUT/stderr.txt"; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
             LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-); [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
             sleep 1; "$RUNNER_TEMP/axread" com.apple.calculator static > "$OUT/judge.json" 2>/dev/null
             python3 supersky020/judge.py "$OUT" 716 "calc-$i"
@@ -165,7 +165,7 @@ jobs:
             printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
             T0=$(python3 -c 'import time;print(int(time.time()*1000))')
             SUPERSKY_THINKING=off SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW=com.apple.finder perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "在访达里新建一个文件夹" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
-            code=$?; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
+            code=$?; echo "exit=$code"; tail -c 600 "$OUT/stdout.txt"; tail -c 600 "$OUT/stderr.txt"; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
             LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-); [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
             AFTER=$(find "$HOME/Desktop" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
             OK=false; [ $((AFTER-BEFORE)) -eq 1 ] && OK=true
