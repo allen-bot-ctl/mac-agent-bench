@@ -23,14 +23,16 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: 取已编译的 SuperSky 0.2.0（arm64，私有仓库草稿 release）并 ad-hoc 签名
+      - name: 取加密包、解密、ad-hoc 签名（密码只在 secrets）
         env:
-          GH_TOKEN: ${{ secrets.SUPERSKY_READ_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          APP_PASS: ${{ secrets.SUPERSKY_APP_PASS }}
         run: |
           set -euo pipefail
-          AID=$(gh api repos/allen-bot-ctl/super-sky/releases --jq '.[] | select(.name | startswith("${{ inputs.asset_tag }}")) | .assets[] | select(.name == "SuperSky-0.2.0-bench-arm64.tar.gz") | .id' | head -1)
-          gh api -H "Accept: application/octet-stream" "repos/allen-bot-ctl/super-sky/releases/assets/$AID" > "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.tar.gz"
-          ls -l "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.tar.gz"
+          gh release download "${{ inputs.asset_tag }}" -R "${{ github.repository }}" -p 'SuperSky-0.2.0-bench-arm64.enc' -D "$RUNNER_TEMP"
+          printf '%s' "$APP_PASS" > "$RUNNER_TEMP/.p"; unset APP_PASS
+          openssl enc -d -aes-256-cbc -pbkdf2 -in "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.enc" -out "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.tar.gz" -pass file:"$RUNNER_TEMP/.p"
+          rm -f "$RUNNER_TEMP/.p" "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.enc"
           mkdir -p "$RUNNER_TEMP/app" && tar xzf "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.tar.gz" -C "$RUNNER_TEMP/app"
           xattr -cr "$RUNNER_TEMP/app/SuperSky.app"
           codesign -s - -f --deep "$RUNNER_TEMP/app/SuperSky.app"
@@ -41,7 +43,22 @@ jobs:
           swiftc -O supersky020/AxRead.swift -o "$RUNNER_TEMP/axread"
           bash supersky020/grant.sh "$RUNNER_TEMP/app/SuperSky.app" "$RUNNER_TEMP/axread"
           echo "ENV: macOS $(sw_vers -productVersion) $(uname -m) locale=$(defaults read -g AppleLocale 2>/dev/null) lang=$(defaults read -g AppleLanguages 2>/dev/null | tr -d ' \n')"
-          mdls -name kMDItemCFBundleIdentifier /System/Applications/Calculator.app /System/Applications/TextEdit.app || true
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 - "$RUNNER_TEMP/out/alias-probe.jsonl" <<'PY'
+          import json,subprocess,sys
+          rows=[("计算器","Calculator","com.apple.calculator"),("文本编辑","TextEdit","com.apple.TextEdit"),("访达","Finder","com.apple.finder"),("飞书","Lark",None),("系统设置","System Settings","com.apple.systempreferences"),("备忘录","Notes","com.apple.Notes"),("终端","Terminal","com.apple.Terminal"),("预览","Preview","com.apple.Preview"),("Safari浏览器","Safari","com.apple.Safari"),("微信","WeChat","com.tencent.xinWeChat")]
+          with open(sys.argv[1],"w") as f:
+            for zh,en,bid in rows:
+              ids=set()
+              for name in (en,zh):
+                p=subprocess.run(["mdfind","kMDItemKind == 'Application' && kMDItemDisplayName == '%s'cd"%name],capture_output=True,text=True).stdout.split()
+                for path in p[:3]:
+                  m=subprocess.run(["mdls","-name","kMDItemCFBundleIdentifier","-raw",path],capture_output=True,text=True).stdout.strip()
+                  if m and m!="(null)": ids.add(m)
+              exp_found = bool(bid) and subprocess.run(["mdfind","kMDItemCFBundleIdentifier == '%s'"%bid],capture_output=True,text=True).stdout.strip()!=""
+              f.write(json.dumps({"type":"alias-probe","zh":zh,"en":en,"expected":bid,"expected_found":exp_found,"found_ids":sorted(ids)},ensure_ascii=False)+"\n")
+          PY
+          cat "$RUNNER_TEMP/out/alias-probe.jsonl"
       - name: 跑 ${{ matrix.trials }} 次（串行，每次单独计时判分）
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
@@ -66,6 +83,7 @@ jobs:
             sleep 1
             "$RUNNER_TEMP/axread" "${{ matrix.judge }}" > "$OUT/judge.json" 2>/dev/null || true
             python3 supersky020/judge.py "$OUT" "${{ matrix.expect }}" "${{ matrix.id }}-$i"
+            screencapture -x "$OUT/screen.png" 2>/dev/null || true
             rm -rf "$UD"
           done
           rm -f "$KEYF"
@@ -84,7 +102,7 @@ jobs:
         run: |
           rm -rf "$RUNNER_TEMP/app" "$RUNNER_TEMP/SuperSky-0.2.0-bench-arm64.tar.gz" "$RUNNER_TEMP"/ud-*
           tail -n 3 "$RUNNER_TEMP"/out/*/stdout.txt 2>/dev/null || true
-          find "$RUNNER_TEMP/out" -type f ! -name '*.jsonl' ! -name 'judge.json' ! -name 'result.json' -delete
+          find "$RUNNER_TEMP/out" -type f ! -name '*.jsonl' ! -name 'judge.json' ! -name 'result.json' ! -name 'screen.png' -delete
           find "$RUNNER_TEMP/out" -type f | sed 's|.*/out/||'
       - uses: actions/upload-artifact@v4
         if: always()
