@@ -37,8 +37,12 @@ cat > $APP/Contents/Info.plist <<EOF
 <plist version="1.0"><dict><key>CFBundleIdentifier</key><string>$BID</string><key>CFBundleExecutable</key><string>BenchProbe</string><key>CFBundleName</key><string>BenchProbe</string><key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/></dict></plist>
 EOF
 codesign -s - -f --identifier $BID $APP 2>>"$OUT/swiftc.log"
-open -W -n $APP --args /tmp/app-before; sleep 1
-kv app_before_grant "$(cat /tmp/app-before.json 2>/dev/null)"
+# 不在授权前运行（会弹出系统授权框挡住屏幕）
+APR="$HOME/Library/Group Containers/group.com.apple.replayd/ScreenCaptureApprovals.plist"
+mkdir -p "$(dirname "$APR")"
+defaults write "$APR" "$BID" -dict kScreenCaptureApprovalLastAlerted -date "3024-01-01 00:00:00 +0000" kScreenCaptureApprovalLastUsed -date "3024-01-01 00:00:00 +0000"
+killall -HUP replayd >/dev/null 2>&1 || true
+kv sc_approval_plist "$(defaults read "$APR" "$BID" 2>&1 | tr '\n' ' ')"
 
 REQ=$(codesign -dr - $APP 2>&1 | sed -n 's/^designated => //p')
 HEX=""
@@ -65,10 +69,26 @@ kv app_after_grant "$(cat /tmp/app-after.json 2>/dev/null)"
 kv app_shot_mean "$(blackcheck /tmp/app-after.png)"
 cp /tmp/app-after.png "$OUT/app-shot.png" 2>/dev/null
 
-osascript -e 'tell application "Calculator" to activate' 2>&1; sleep 3
+killall UserNotificationCenter 2>/dev/null
+open -a Calculator; sleep 4
+osascript -e 'tell application "Calculator" to activate'; sleep 2
+kv calc_windows "$(osascript -e 'tell application "System Events" to tell process "Calculator" to get name of every window' 2>&1 | head -c 200)"
 kv calc_ui_count "$(osascript -e 'tell application "System Events" to tell process "Calculator" to count (entire contents of window 1)' 2>&1 | head -c 200)"
+osascript -e 'tell application "System Events" to tell process "Calculator" to set frontmost to true'
+osascript -e 'tell application "System Events" to keystroke "c" using {}' >/dev/null 2>&1
 osascript -e 'tell application "System Events" to keystroke "587+129="' 2>&1; sleep 1
-kv calc_static_texts "$(osascript -e 'tell application "System Events" to tell process "Calculator" to get value of every static text of entire contents of window 1' 2>&1 | head -c 300)"
+cat > /tmp/readcalc.applescript <<'AS'
+tell application "System Events" to tell process "Calculator"
+  set out to {}
+  repeat with e in (entire contents of window 1)
+    try
+      if role of e is "AXStaticText" then set end of out to (value of e as text)
+    end try
+  end repeat
+  return out
+end tell
+AS
+kv calc_static_texts "$(osascript /tmp/readcalc.applescript 2>&1 | head -c 300)"
 screencapture -x "$OUT/calc-shot.png"
 kv calc_shot_mean "$(blackcheck "$OUT/calc-shot.png")"
 

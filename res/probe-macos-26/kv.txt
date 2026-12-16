@@ -1,0 +1,25 @@
+os=macOS 26.7.3 25G342
+arch=arm64
+sip=System Integrity Protection status: disabled. 
+console_user=runner
+whoami=runner uid=501
+windowserver=yes
+loginwindow=yes
+gui_domain=ok
+sudo_nopass=yes
+bash_screencapture_rc=0
+bash_shot_mean=76.0 nonzero_frac=0.330
+swiftc_rc=0
+bin_from_bash={"bundle":"none","ax":true,"screen_preflight":true,"shot_rc":0}
+app_before_grant={"bundle":"com.allen-bot-ctl.super-sky-bench","ax":false,"screen_preflight":false,"shot_rc":1}
+csreq=
+tcc_sys_ax=rc=0 readback=2 err= cols=[service client client_type auth_value auth_reason auth_version csreq policy_id indirect_object_identifier_type indirect_object_identifier indirect_object_code_identity flags last_modified pid pid_version boot_uuid last_reminded ]
+tcc_sys_sc=rc=0 readback=2 err= cols=[service client client_type auth_value auth_reason auth_version csreq policy_id indirect_object_identifier_type indirect_object_identifier indirect_object_code_identity flags last_modified pid pid_version boot_uuid last_reminded ]
+tcc_usr_ax=rc=0 readback=2 err= cols=[service client client_type auth_value auth_reason auth_version csreq policy_id indirect_object_identifier_type indirect_object_identifier indirect_object_code_identity flags last_modified pid pid_version boot_uuid last_reminded ]
+tcc_usr_sc=rc=0 readback=2 err= cols=[service client client_type auth_value auth_reason auth_version csreq policy_id indirect_object_identifier_type indirect_object_identifier indirect_object_code_identity flags last_modified pid pid_version boot_uuid last_reminded ]
+tcc_existing_bash=kTCCServiceAccessibility|/bin/bash|2 kTCCServiceAccessibility|/usr/bin/osascript|2 kTCCServiceAppleEvents|/bin/bash|2 kTCCServiceAppleEvents|/usr/bin/osascript|2 kTCCServiceAppleEvents|/usr/bin/osascript|2 kTCCServiceAppleEvents|/bin/bash|2 kTCCServiceScreenCapture|/bin/bash|2 kTCCServiceSystemPolicyAllFiles|/bin/bash|2 kTCCServiceSystemPolicyNetworkVolumes|/bin/bash|2 
+app_after_grant={"bundle":"com.allen-bot-ctl.super-sky-bench","ax":true,"screen_preflight":true,"shot_rc":0}
+app_shot_mean=95.1 nonzero_frac=0.409
+calc_ui_count=0
+calc_static_texts=69:74: execution error: System Events got an error: Can’t make every static text of entire contents of window 1 of process "Calculator" into type specifier. (-1700)
+calc_shot_mean=103.4 nonzero_frac=0.450
