@@ -8,6 +8,7 @@ runs:
     - shell: bash
       run: |
         rm -rf "$RUNNER_TEMP/app" "$RUNNER_TEMP"/ud-* "$RUNNER_TEMP"/*.tar.gz "$RUNNER_TEMP"/k.tmp
+        mkdir -p "$RUNNER_TEMP/out"
         find "$RUNNER_TEMP/out" -type f ! -name '*.jsonl' ! -name '*.json' ! -name 'wall_ms' ! -name 'main.txt' -delete
         find "$RUNNER_TEMP/out" -type f | sed 's|.*/out/||' | head -80
     - uses: actions/upload-artifact@v4
