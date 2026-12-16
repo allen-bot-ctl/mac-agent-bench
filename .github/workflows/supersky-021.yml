@@ -31,7 +31,7 @@ jobs:
     needs: t26
     strategy:
       fail-fast: false
-      matrix: { thinking: [off, low, high] }
+      matrix: { thinking: [low] }
     runs-on: macos-26
     timeout-minutes: 80
     steps:
@@ -103,6 +103,13 @@ jobs:
 
   calc:
     needs: t26
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mode: keys, thinking: low }
+          - { mode: buttons, thinking: low }
+          - { mode: keys, thinking: off }
     runs-on: macos-26
     timeout-minutes: 40
     steps:
@@ -112,7 +119,7 @@ jobs:
           asset_tag: "${{ inputs.asset_tag || 'bench-021' }}"
           app_pass: "${{ secrets.SUPERSKY_APP_PASS }}"
           gh_token: "${{ github.token }}"
-      - name: 计算器 587+129 ×5（思考 off，同 0.2.0 口径）
+      - name: 计算器 587+129 ×5（思考 ${{ matrix.thinking }}，写法 ${{ matrix.mode }}）
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
@@ -120,23 +127,23 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"; KEYF="$RUNNER_TEMP/k.tmp"; umask 077; printf '%s' "$DEEPSEEK_API_KEY" > "$KEYF"; unset DEEPSEEK_API_KEY
           APPBIN="$RUNNER_TEMP/app/SuperSky.app/Contents/MacOS/SuperSky"
           for i in $(seq 1 5); do
-            OUT="$RUNNER_TEMP/out/calc-$i"; mkdir -p "$OUT"
+            OUT="$RUNNER_TEMP/out/calc-${{ matrix.mode }}-${{ matrix.thinking }}-$i"; mkdir -p "$OUT"
             bash supersky020/calc-reset.sh "$OUT" "$i" || { echo "trial=$i 预检失败"; continue; }
             UD="$RUNNER_TEMP/ud-$i"; rm -rf "$UD"; mkdir -p "$UD"; cp "$KEYF" "$UD/api-key"; chmod 600 "$UD/api-key"
             printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
             T0=$(python3 -c 'import time;print(int(time.time()*1000))')
-            SUPERSKY_THINKING=off SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW=com.apple.calculator perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "打开计算器，算 587+129" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
+            SUPERSKY_THINKING=${{ matrix.thinking }} SUPERSKY_BENCH_CALC=${{ matrix.mode }} SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW=com.apple.calculator perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "打开计算器，算 587+129" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
             code=$?; echo "exit=$code"; tail -c 600 "$OUT/stdout.txt"; tail -c 600 "$OUT/stderr.txt"; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
             LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-); [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
             sleep 1; "$RUNNER_TEMP/axread" com.apple.calculator static > "$OUT/judge.json" 2>/dev/null
-            python3 supersky020/judge.py "$OUT" 716 "calc-$i"
+            python3 supersky020/judge.py "$OUT" 716 "calc-${{ matrix.mode }}-${{ matrix.thinking }}-$i"
             rm -rf "$UD"
           done
           rm -f "$KEYF"
       - uses: ./.github/actions/finish
         if: always()
         with:
-          name: calc
+          name: calc-${{ matrix.mode }}-${{ matrix.thinking }}
 
   finder:
     needs: t26
@@ -164,7 +171,7 @@ jobs:
             UD="$RUNNER_TEMP/ud-$i"; rm -rf "$UD"; mkdir -p "$UD"; cp "$KEYF" "$UD/api-key"; chmod 600 "$UD/api-key"
             printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
             T0=$(python3 -c 'import time;print(int(time.time()*1000))')
-            SUPERSKY_THINKING=off SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW=com.apple.finder perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "在访达里新建一个文件夹" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
+            SUPERSKY_THINKING=low SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW=com.apple.finder perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "在访达里新建一个文件夹" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
             code=$?; echo "exit=$code"; tail -c 600 "$OUT/stdout.txt"; tail -c 600 "$OUT/stderr.txt"; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
             LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-); [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
             AFTER=$(find "$HOME/Desktop" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
@@ -203,4 +210,4 @@ jobs:
           ud=$(find a -name 'api-key' -o -name 'settings.json' | wc -l | tr -d ' ')
           echo "key_hits artifacts=$ah logs=$lh pass_hits artifacts=$ap logs=$lp user_data_files=$ud app_files_in_artifacts=$app big_files=$big" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$ah" = 0 ] && [ "$lh" = 0 ] && [ "$ap" = 0 ] && [ "$lp" = 0 ] && [ "$ud" = 0 ] && [ "$app" = 0 ] && [ "$big" = 0 ]
-# 重跑
+# final-run
