@@ -68,26 +68,35 @@ jobs:
           set +e; set -uo pipefail
           KEYF="$RUNNER_TEMP/k.tmp"; umask 077; printf '%s' "$DEEPSEEK_API_KEY" > "$KEYF"; unset DEEPSEEK_API_KEY
           APPBIN="$RUNNER_TEMP/app/SuperSky.app/Contents/MacOS/SuperSky"
+          FAIL=0
           for i in $(seq 1 ${{ matrix.trials }}); do
             OUT="$RUNNER_TEMP/out/${{ matrix.id }}-$i"; mkdir -p "$OUT"
+            if [ "${{ matrix.id }}" = calc ]; then
+              bash supersky020/calc-reset.sh "$OUT" "$i" || { echo "trial=$i 预检失败，不启动 agent"; FAIL=1; continue; }
+            else
+              osascript -e 'quit app "TextEdit" saving no' 2>/dev/null; killall TextEdit 2>/dev/null; sleep 2
+            fi
             UD="$RUNNER_TEMP/ud-$i"; rm -rf "$UD"; mkdir -p "$UD"
             cp "$KEYF" "$UD/api-key"; chmod 600 "$UD/api-key"
             printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
-            osascript -e 'quit app "Calculator"' 2>/dev/null; osascript -e 'quit app "TextEdit" saving no' 2>/dev/null; killall Calculator TextEdit 2>/dev/null; sleep 2
+            T0=$(python3 -c 'import time;print(int(time.time()*1000))')
             SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW="$ALLOW" perl -e 'alarm 240; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "$TASK" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
             code=$?
-            echo "trial=$i exit=$code" | tee "$OUT/exit.txt"
+            T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
+            echo "trial=$i exit=$code wall_ms=$((T1-T0))" | tee "$OUT/exit.txt"
             tail -3 "$OUT/stdout.txt"
             LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-)
             [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
             sleep 1
-            "$RUNNER_TEMP/axread" "${{ matrix.judge }}" > "$OUT/judge.json" 2>/dev/null || true
+            if [ "${{ matrix.id }}" = calc ]; then "$RUNNER_TEMP/axread" "${{ matrix.judge }}" static > "$OUT/judge.json" 2>/dev/null
+            else "$RUNNER_TEMP/axread" "${{ matrix.judge }}" > "$OUT/judge.json" 2>/dev/null; fi
             python3 supersky020/judge.py "$OUT" "${{ matrix.expect }}" "${{ matrix.id }}-$i"
             screencapture -x "$OUT/screen.png" 2>/dev/null || true
             rm -rf "$UD"
           done
           rm -f "$KEYF"
-          ls -d "$RUNNER_TEMP"/ud-* 2>/dev/null | wc -l | sed 's/^ */ud_dirs_left=/'
+          ls -d "$RUNNER_TEMP"/ud-* 2>/dev/null | wc -l | sed 's/^ */ud_dirs_left=/' || true
+          exit $FAIL
       - name: Key 检查（要上传的文件）
         if: always()
         env:
