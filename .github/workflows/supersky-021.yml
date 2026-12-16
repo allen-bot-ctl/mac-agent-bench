@@ -218,7 +218,7 @@ jobs:
           set -u
           mkdir -p a l
           gh run download "$RUN" -R "$R" -D a || true
-          for j in $(gh api "repos/$R/actions/runs/$RUN/jobs" --paginate --jq '.jobs[] | select(.name != "keycheck") | .id'); do gh api "repos/$R/actions/jobs/$j/logs" > "l/$j.txt" 2>/dev/null || true; done
+          for j in $(gh api "repos/$R/actions/runs/$RUN/jobs" --paginate --jq '.jobs[] | select(.name != "keycheck") | .id'); do gh api --allow-escape-sequences "repos/$R/actions/jobs/$j/logs" > "l/$j.txt" 2>/dev/null || true; done
           echo "artifact_files=$(find a -type f | wc -l | tr -d ' ') log_files=$(ls l | wc -l | tr -d ' ') log_bytes=$(cat l/* | wc -c | tr -d ' ')"
           ah=$(grep -rlF -- "$K" a 2>/dev/null | wc -l | tr -d ' '); lh=$(grep -rlF -- "$K" l 2>/dev/null | wc -l | tr -d ' ')
           ap=$(grep -rlF -- "$PW" a 2>/dev/null | wc -l | tr -d ' '); lp=$(grep -rlF -- "$PW" l 2>/dev/null | wc -l | tr -d ' ')
