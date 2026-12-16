@@ -1,0 +1,39 @@
+name: bench
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: calc | textedit | finder | electron
+        default: calc
+      contestants:
+        default: '["supersky","freefall"]'
+      reps:
+        default: '[1,2,3,4,5]'
+permissions:
+  contents: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: ${{ fromJSON(inputs.reps) }}
+        contestant: ${{ fromJSON(inputs.contestants) }}
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: setup
+        run: bash bench/setup.sh ${{ matrix.contestant }}
+      - name: run
+        run: bash bench/run-one.sh ${{ inputs.task }} ${{ matrix.contestant }} ${{ matrix.rep }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r-${{ inputs.task }}-${{ matrix.contestant }}-${{ matrix.rep }}
+          path: out/
+          retention-days: 1
