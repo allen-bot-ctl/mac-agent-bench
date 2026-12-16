@@ -3,6 +3,9 @@ name: impress-probe
 # 不用任何 secret、不下载 SuperSky、不调模型。artifacts 只放 JSON/JSONL。
 on:
   workflow_dispatch:
+  push:   # 临时：workflow 文件只在分支上，没法手动派发；合并到 main 前删掉这一段
+    branches: [impress-main-test]
+    paths: ['.github/workflows/impress-probe.yml']
 permissions:
   contents: read
 jobs:
