@@ -64,11 +64,24 @@ jobs:
           set +e; set -uo pipefail
           KEYF="$RUNNER_TEMP/k.tmp"; umask 077; printf '%s' "$DEEPSEEK_API_KEY" > "$KEYF"; unset DEEPSEEK_API_KEY
           APPBIN="$RUNNER_TEMP/app/SuperSky.app/Contents/MacOS/SuperSky"; BRIEF=$(cat "$HOME/bench/brief.md")
+          if [ "$MAIN" = impress ]; then   # 已知问题单列一次：open -g 启动 LibreOffice 仍会抢到最前（写进 openg-case.jsonl）
+            osascript -e 'tell application "Finder" to activate'; sleep 2
+            "$RUNNER_TEMP/focusprobe" sample "$RUNNER_TEMP/out/openg.focus.jsonl" & FP0=$!; sleep 1
+            open -g -a LibreOffice "$HOME/bench/deck-blank.odp"; sleep 15
+            kill -TERM $FP0; wait $FP0 2>/dev/null
+            python3 impress/focus_check.py "$RUNNER_TEMP/out/openg.focus.jsonl" > "$RUNNER_TEMP/out/openg.result.json"
+            python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(json.dumps({'case':'open -g LibreOffice（Welcome 已过）','front_changed':not r.get('zero_change'),'detail':r}, ensure_ascii=False))" "$RUNNER_TEMP/out/openg.result.json" > "$RUNNER_TEMP/out/openg-case.jsonl"; cat "$RUNNER_TEMP/out/openg-case.jsonl" | head -c 600; echo
+            osascript -e 'quit app "LibreOffice"' 2>/dev/null; sleep 3; pkill -x soffice; sleep 2
+          fi
           for i in $(seq 1 ${{ inputs.trials || '5' }}); do
             OUT="$RUNNER_TEMP/out/trial-$i"; mkdir -p "$OUT"
             if [ "$MAIN" = impress ]; then
               rm -f "$HOME/bench/deck.odp"; cp "$HOME/bench/deck-blank.odp" "$HOME/bench/deck.odp"
-              open -g -a LibreOffice "$HOME/bench/deck.odp"; sleep 8
+              # PM 03:10：每轮先在后台把 LibreOffice 打开并等到就绪（有 deck 窗口、已过 Welcome），之后才换回 Finder、开始焦点采样和任务
+              EV_OPEN=$(python3 -c 'import time;print(int(time.time()*1000))')
+              open -g -a LibreOffice "$HOME/bench/deck.odp"
+              for w in $(seq 1 60); do sleep 1; AXR=$("$RUNNER_TEMP/axprobe" org.libreoffice.script "x" 2>/dev/null); echo "$AXR" | grep -q '"windows":[1-9]' && break; done
+              sleep 3; EV_READY=$(python3 -c 'import time;print(int(time.time()*1000))'); echo "LO ready after ~$w s: $(echo "$AXR" | head -c 80)"
               TASK="读取 ~/bench/brief.md，在已经打开的 deck.odp 里做 3 页幻灯片：第 1 页标题“SuperSky 0.2.0 提速小结”，副标题写“2026 年 12 月”；第 2 页标题“前后对比”，正文写出 15 秒、10 秒、4 次、2 次这四个数字；第 3 页标题“下一步建议”，正文写两条建议。做完保存。不要切换到前台，不要动其他窗口。以下是 brief.md 全文：
           $BRIEF"; ALLOW=org.libreoffice.script
             else
@@ -77,7 +90,8 @@ jobs:
           $BRIEF"; ALLOW=com.apple.TextEdit
             fi
             osascript -e 'tell application "Finder" to activate'; sleep 2   # LibreOffice 自己启动会抢最前（open -g 也一样，探测 49741662379 实测），起跑前换回 Finder
-            "$RUNNER_TEMP/focusprobe" sample "$OUT/focus.jsonl" & FP=$!; sleep 1
+            EV_FINDER=$(python3 -c 'import time;print(int(time.time()*1000))')
+            "$RUNNER_TEMP/focusprobe" sample "$OUT/focus.jsonl" & FP=$!; EV_SAMPLER=$(python3 -c 'import time;print(int(time.time()*1000))'); sleep 1
             UD="$RUNNER_TEMP/ud-$i"; rm -rf "$UD"; mkdir -p "$UD"; cp "$KEYF" "$UD/api-key"; chmod 600 "$UD/api-key"
             printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
             START=$(date +%s); T0=$(python3 -c 'import time;print(int(time.time()*1000))')
@@ -92,6 +106,8 @@ jobs:
             FB=$(python3 impress/count_fg.py "$OUT/run.jsonl")
             python3 impress/focus_check.py "$OUT/focus.jsonl" --fallbacks "$FB" > "$OUT/focus.result.json"
             echo "main=$MAIN" > "$OUT/main.txt"
+            echo "{\"open_deck_ms\": ${EV_OPEN:-0}, \"lo_ready_ms\": ${EV_READY:-0}, \"finder_front_ms\": ${EV_FINDER:-0}, \"sampler_start_ms\": ${EV_SAMPLER:-0}, \"app_start_ms\": $T0, \"app_end_ms\": $T1}" > "$OUT/events.json"
+            python3 impress/focus_timeline.py "$OUT" || true
             python3 impress/trial_summary.py "$OUT" "${{ matrix.thinking }}-$i"
             rm -rf "$UD"
           done
