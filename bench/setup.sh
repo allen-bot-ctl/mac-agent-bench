@@ -36,6 +36,7 @@ sudo killall tccd 2>/dev/null || true
 defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
 if [ "$TASKID" = electron ]; then
   brew install --cask --no-quarantine joplin >/dev/null 2>&1 || brew install --cask joplin
-  open -a Joplin; sleep 20; osascript -e 'quit app "Joplin"'; sleep 3; killall Joplin 2>/dev/null || true
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/Joplin.app || true
+  open /Applications/Joplin.app || true; sleep 20; osascript -e "quit app \"Joplin\"" || true; sleep 3; killall Joplin 2>/dev/null || true
 fi
 echo "granted: $CLIENTS_BUNDLE $CLIENTS_PATH"
