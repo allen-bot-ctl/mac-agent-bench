@@ -10,7 +10,7 @@ on:
     branches: [impress-main-test]
     paths: ['.github/workflows/supersky-021.yml']
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   t26:

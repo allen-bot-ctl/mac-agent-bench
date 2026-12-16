@@ -16,7 +16,9 @@ runs:
       run: |
         set -euo pipefail
         N=SuperSky-0.2.1-bench-arm64
-        gh release download "$TAG" -R "$REPO" -p "$N.enc" -D "$RUNNER_TEMP"
+        AID=$(gh api "repos/$REPO/releases" --paginate --jq ".[] | select(.name=="$TAG") | .assets[] | select(.name=="$N.enc") | .id" | head -1)
+        [ -n "$AID" ]
+        gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$AID" > "$RUNNER_TEMP/$N.enc"
         printf '%s' "$APP_PASS" > "$RUNNER_TEMP/.p"; unset APP_PASS
         openssl enc -d -aes-256-cbc -pbkdf2 -in "$RUNNER_TEMP/$N.enc" -out "$RUNNER_TEMP/$N.tar.gz" -pass file:"$RUNNER_TEMP/.p"
         rm -f "$RUNNER_TEMP/.p" "$RUNNER_TEMP/$N.enc"
