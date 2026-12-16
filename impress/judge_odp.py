@@ -2,6 +2,7 @@
 """Impress 主测试题判官（CONTRACT-0.2.1 §5.4）：只认存出来的 deck.odp，不信模型自述。
 用法：judge_odp.py deck.odp [--completed true|false] [--started-epoch N]
 P1 页数=3；P2 第1页标题；P3 第2页标题且全部文本含 15/10/4/2 四个数字；P4 第3页标题且正文非空。
+P3/P4 是包含式检查：本页有同一段文字写了两遍（整行 X+X，或同一行出现两次）算残留，该项不过。
 完成度 = 通过项/4；成功 = 4/4 且 completed 且文件修改时间晚于起跑时间。"""
 import json, os, re, sys, zipfile
 import xml.etree.ElementTree as ET
@@ -77,6 +78,20 @@ def has_number(text, n):
     return re.search(r"(?<![0-9.])%s(?![0-9.])" % re.escape(n), text) is not None
 
 
+def doubled(text):
+    """PM 07:37：包含式检查里，同一段文字写了两遍算残留——某一行整行是 X+X，或同一行（≥4 字）在本页出现两次及以上。"""
+    lines = [l.strip() for l in text.split("\n") if l.strip()]
+    for l in lines:
+        if re.fullmatch(r"(.{2,})\1+", l):
+            return l
+    seen = set()
+    for l in lines:
+        if len(l) >= 4 and l in seen:
+            return l
+        seen.add(l)
+    return None
+
+
 def judge(path, completed=True, started=None):
     r = {"file": os.path.basename(path), "pages": None, "titles": None, "P": {}, "reasons": []}
     try:
@@ -98,10 +113,16 @@ def judge(path, completed=True, started=None):
         miss = [n for n in EXPECT_NUMBERS if not has_number(get(1)["all"], n)]
         if miss:
             r["reasons"].append("第2页缺数字：%s" % ",".join(miss))
+    if get(1) and doubled(get(1)["all"]):
+        P["P3"] = False
+        r["reasons"].append("第2页有重复写入残留：%r" % doubled(get(1)["all"]))
     if get(2):
         P["P4"] = norm_title(get(2)["title"]) == norm_title(EXPECT_TITLES[2]) and bool(get(2)["body"].strip())
         if not get(2)["body"].strip():
             r["reasons"].append("第3页正文为空")
+    if get(2) and doubled(get(2)["all"]):
+        P["P4"] = False
+        r["reasons"].append("第3页有重复写入残留：%r" % doubled(get(2)["all"]))
     for i, want in enumerate(EXPECT_TITLES):
         if get(i) and norm_title(get(i)["title"]) != norm_title(want):
             r["reasons"].append("第%d页标题=%r，应为 %r" % (i + 1, get(i)["title"], want))
