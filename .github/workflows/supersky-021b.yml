@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: { thinking: [low] }
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
@@ -129,3 +129,4 @@ jobs:
 # final-run
 # 第二次重跑（回退版 f97d577）04:34
 # 读回修复+80步（fda2137）
+# macos-15（macos-26 排队 5 分钟未分到）
