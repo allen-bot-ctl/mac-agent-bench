@@ -1,0 +1,136 @@
+name: supersky-024g-r7-macos15-intel-extra
+# SuperSky 0.2.1 验收（公开仓库免费 macos-26）。加密包放在本仓库草稿 release，密码在 secrets（一次性，跑完删）；app 不进 artifacts。
+# 顺序：T26 多轮工具调用单测 → [Impress 主测试题 off/low/high 并行 + 计算器回归 + 访达 5 次] → keycheck。
+on:
+  workflow_dispatch:
+    inputs:
+      asset_tag: { default: bench-024x }
+      trials: { default: "5" }
+  push:   # 临时：workflow 文件只在分支上，没法手动派发；合并前删掉
+    branches: [impress-s80-r7]
+    paths: ['.github/workflows/supersky-024g.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  impress:
+    strategy:
+      fail-fast: false
+      matrix: { thinking: [low] }
+    runs-on: macos-15-intel
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-app
+        with:
+          asset_tag: "${{ inputs.asset_tag || 'bench-024x' }}"
+          app_pass: "${{ secrets.SUPERSKY_APP_PASS_H }}"
+          gh_token: "${{ github.token }}"
+      - name: 装 LibreOffice、预置配置、预热、前置检查，决定主测试题
+        run: |
+          set +e
+          brew install --cask libreoffice >/dev/null 2>&1; sudo xattr -dr com.apple.quarantine /Applications/LibreOffice.app
+          bash impress/grant-ax.sh "$RUNNER_TEMP/axprobe" "$RUNNER_TEMP/focusprobe" /Applications/LibreOffice.app/Contents/MacOS/soffice
+          bash impress/lo-profile.sh; mkdir -p "$HOME/bench" "$RUNNER_TEMP/out"; cp impress/brief.md "$HOME/bench/brief.md"
+          /Applications/LibreOffice.app/Contents/MacOS/soffice --headless --invisible --norestore --nologo --accept="socket,host=localhost,port=2002;urp;" >/dev/null 2>&1 &
+          sleep 8; LOPY=/Applications/LibreOffice.app/Contents/Resources/python
+          "$LOPY" impress/lo_make_deck.py blank "$HOME/bench/deck-blank.odp"; "$LOPY" impress/lo_make_deck.py good "$HOME/bench/deck-good.odp"; pkill -f 'soffice.*--accept'; sleep 2
+          open -g -a LibreOffice "$HOME/bench/deck-blank.odp"; sleep 15; osascript -e 'quit app "LibreOffice"'; sleep 3; pkill -x soffice   # 预热：首次启动有 Welcome 窗口
+          open -g -a LibreOffice "$HOME/bench/deck-good.odp"
+          for i in $(seq 1 60); do sleep 1; R=$("$RUNNER_TEMP/axprobe" org.libreoffice.script "SuperSky 0.2.0 提速小结" 2>/dev/null); echo "$R" | grep -q '"windows":[1-9]' && break; done
+          echo "$R" > "$RUNNER_TEMP/out/precheck-ax.json"; head -c 600 "$RUNNER_TEMP/out/precheck-ax.json"; echo
+          if echo "$R" | grep -q '"SuperSky 0.2.0 提速小结":true'; then echo "MAIN=impress" >> "$GITHUB_ENV"; echo "主测试题：Impress"; else echo "MAIN=textedit" >> "$GITHUB_ENV"; echo "主测试题：备选（TextEdit）"; fi
+          osascript -e 'quit app "LibreOffice"'; sleep 3; pkill -x soffice; true
+      - name: 跑 ${{ inputs.trials || '5' }} 次（串行；每次 600 s 强制结束）思考=${{ matrix.thinking }}
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          SUPERSKY_THINKING: ${{ matrix.thinking }}
+        run: |
+          set +e; set -uo pipefail
+          KEYF="$RUNNER_TEMP/k.tmp"; umask 077; printf '%s' "$DEEPSEEK_API_KEY" > "$KEYF"; unset DEEPSEEK_API_KEY
+          APPBIN="$RUNNER_TEMP/app/SuperSky.app/Contents/MacOS/SuperSky"; BRIEF=$(cat "$HOME/bench/brief.md")
+          if [ "$MAIN" = impress ]; then   # 已知问题单列一次：open -g 启动 LibreOffice 仍会抢到最前（写进 openg-case.jsonl）
+            osascript -e 'tell application "Finder" to activate'; sleep 2
+            "$RUNNER_TEMP/focusprobe" sample "$RUNNER_TEMP/out/openg.focus.jsonl" & FP0=$!; sleep 1
+            open -g -a LibreOffice "$HOME/bench/deck-blank.odp"; sleep 15
+            kill -TERM $FP0; wait $FP0 2>/dev/null
+            python3 impress/focus_check.py "$RUNNER_TEMP/out/openg.focus.jsonl" > "$RUNNER_TEMP/out/openg.result.json"
+            python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(json.dumps({'case':'open -g LibreOffice（Welcome 已过）','front_changed':not r.get('zero_change'),'detail':r}, ensure_ascii=False))" "$RUNNER_TEMP/out/openg.result.json" > "$RUNNER_TEMP/out/openg-case.jsonl"; cat "$RUNNER_TEMP/out/openg-case.jsonl" | head -c 600; echo
+            osascript -e 'quit app "LibreOffice"' 2>/dev/null; sleep 3; pkill -x soffice; sleep 2
+          fi
+          for i in $(seq 1 ${{ inputs.trials || '5' }}); do
+            OUT="$RUNNER_TEMP/out/trial-$i"; mkdir -p "$OUT"
+            if [ "$MAIN" = impress ]; then
+              rm -f "$HOME/bench/deck.odp"; cp "$HOME/bench/deck-blank.odp" "$HOME/bench/deck.odp"
+              # PM 03:10：每轮先在后台把 LibreOffice 打开并等到就绪（有 deck 窗口、已过 Welcome），之后才换回 Finder、开始焦点采样和任务
+              EV_OPEN=$(python3 -c 'import time;print(int(time.time()*1000))')
+              open -g -a LibreOffice "$HOME/bench/deck.odp"
+              for w in $(seq 1 60); do sleep 1; AXR=$("$RUNNER_TEMP/axprobe" org.libreoffice.script "x" 2>/dev/null); echo "$AXR" | grep -q '"windows":[1-9]' && break; done
+              sleep 3; EV_READY=$(python3 -c 'import time;print(int(time.time()*1000))'); echo "LO ready after ~$w s: $(echo "$AXR" | head -c 80)"
+              TASK="读取 ~/bench/brief.md，在已经打开的 deck.odp 里做 3 页幻灯片：第 1 页标题“SuperSky 0.2.0 提速小结”，副标题写“2026 年 12 月”；第 2 页标题“前后对比”，正文写出 15 秒、10 秒、4 次、2 次这四个数字；第 3 页标题“下一步建议”，正文写两条建议。做完保存。不要切换到前台，不要动其他窗口。以下是 brief.md 全文：
+          $BRIEF"; ALLOW=org.libreoffice.script
+            else
+              osascript -e 'quit app "TextEdit" saving no' 2>/dev/null; rm -f "$HOME/Desktop/brief.rtf"
+              TASK="读 brief.md，在文本编辑里写一份三段的文档，存成 ~/Desktop/brief.rtf。三段依次是：封面标题“SuperSky 0.2.0 提速小结”；“前后对比”（写出 15 秒、10 秒、4 次、2 次）；“下一步建议”（两条）。以下是 brief.md 全文：
+          $BRIEF"; ALLOW=com.apple.TextEdit
+            fi
+            osascript -e 'tell application "Finder" to activate'; sleep 2   # LibreOffice 自己启动会抢最前（open -g 也一样，探测 49741662379 实测），起跑前换回 Finder
+            EV_FINDER=$(python3 -c 'import time;print(int(time.time()*1000))')
+            "$RUNNER_TEMP/focusprobe" sample "$OUT/focus.jsonl" & FP=$!; EV_SAMPLER=$(python3 -c 'import time;print(int(time.time()*1000))'); sleep 1
+            UD="$RUNNER_TEMP/ud-$i"; rm -rf "$UD"; mkdir -p "$UD"; cp "$KEYF" "$UD/api-key"; chmod 600 "$UD/api-key"
+            printf '{"baseUrl":"https://api.deepseek.com","model":"deepseek-flash"}' > "$UD/settings.json"
+            START=$(date +%s); T0=$(python3 -c 'import time;print(int(time.time()*1000))')
+            SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW="$ALLOW" perl -e 'alarm 600; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "$TASK" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
+            code=$?; echo "exit=$code"; tail -c 600 "$OUT/stdout.txt"; tail -c 600 "$OUT/stderr.txt"; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
+            kill -TERM $FP; wait $FP 2>/dev/null
+            [ $code -ne 0 ] && { echo "trial=$i exit=${code}（600 s 强制结束或崩溃）判失败"; pkill -f SuperSky.app; }
+            LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-); [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
+            COMPLETED=false; grep -q '"status":"completed"' "$OUT/run.jsonl" 2>/dev/null && [ $code -eq 0 ] && COMPLETED=true
+            if [ "$MAIN" = impress ]; then osascript -e 'quit app "LibreOffice"' 2>/dev/null; sleep 3; pkill -x soffice; sleep 1; python3 impress/judge_odp.py "$HOME/bench/deck.odp" --completed $COMPLETED --started-epoch $START > "$OUT/judge.json"
+            else python3 impress/judge_rtf.py "$HOME/Desktop/brief.rtf" --completed $COMPLETED --started-epoch $START > "$OUT/judge.json"; fi
+            FB=$(python3 impress/count_fg.py "$OUT/run.jsonl")
+            python3 impress/focus_check.py "$OUT/focus.jsonl" --fallbacks "$FB" > "$OUT/focus.result.json"
+            echo "main=$MAIN" > "$OUT/main.txt"
+            echo "{\"open_deck_ms\": ${EV_OPEN:-0}, \"lo_ready_ms\": ${EV_READY:-0}, \"finder_front_ms\": ${EV_FINDER:-0}, \"sampler_start_ms\": ${EV_SAMPLER:-0}, \"app_start_ms\": $T0, \"app_end_ms\": $T1}" > "$OUT/events.json"
+            python3 impress/focus_timeline.py "$OUT" || true
+            python3 impress/trial_summary.py "$OUT" "${{ matrix.thinking }}-$i"
+            rm -rf "$UD"
+          done
+          rm -f "$KEYF"
+      - uses: ./.github/actions/finish
+        if: always()
+        with:
+          name: impress-s80-${{ matrix.thinking }}
+
+  keycheck:
+    needs: [impress]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 全部 artifacts 与 job 日志按 Key 和 app 密码 grep（零命中）
+        env:
+          GH_TOKEN: ${{ github.token }}
+          K: ${{ secrets.DEEPSEEK_API_KEY }}
+          PW: ${{ secrets.SUPERSKY_APP_PASS_H }}
+          R: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+        run: |
+          set -u
+          mkdir -p a l
+          gh run download "$RUN" -R "$R" -D a || true
+          for j in $(gh api "repos/$R/actions/runs/$RUN/jobs" --paginate --jq '.jobs[] | select(.name != "keycheck") | .id'); do gh api --allow-escape-sequences "repos/$R/actions/jobs/$j/logs" > "l/$j.txt" 2>/dev/null || true; done
+          echo "artifact_files=$(find a -type f | wc -l | tr -d ' ') log_files=$(ls l | wc -l | tr -d ' ') log_bytes=$(cat l/* | wc -c | tr -d ' ')"
+          ah=$(grep -rlF -- "$K" a 2>/dev/null | wc -l | tr -d ' '); lh=$(grep -rlF -- "$K" l 2>/dev/null | wc -l | tr -d ' ')
+          ap=$(grep -rlF -- "$PW" a 2>/dev/null | wc -l | tr -d ' '); lp=$(grep -rlF -- "$PW" l 2>/dev/null | wc -l | tr -d ' ')
+          big=$(find a -type f -size +20M | wc -l | tr -d ' '); app=$(find a -name '*.app' -o -name '*.enc' -o -name '*.tar.gz' | wc -l | tr -d ' ')
+          ud=$(find a -name 'api-key' -o -name 'settings.json' | wc -l | tr -d ' ')
+          echo "key_hits artifacts=$ah logs=$lh pass_hits artifacts=$ap logs=$lp user_data_files=$ud app_files_in_artifacts=$app big_files=$big" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$ah" = 0 ] && [ "$lh" = 0 ] && [ "$ap" = 0 ] && [ "$lp" = 0 ] && [ "$ud" = 0 ] && [ "$app" = 0 ] && [ "$big" = 0 ]
+# final-run
+# 第二次重跑（回退版 f97d577）04:34
+# 读回修复+80步（fda2137）
+# macos-15（macos-26 排队 5 分钟未分到）
+# 重排 05:24
+# 严格读回 345c058 05:58
+# 写后读回契约 c6ec265 06:51
+# 包由 550fe82 构建（07-16 08:14 ET 重发）
