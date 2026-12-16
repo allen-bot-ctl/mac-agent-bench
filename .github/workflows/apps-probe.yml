@@ -1,0 +1,21 @@
+name: apps-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apps:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - name: keynote
+        run: |
+          sw_vers
+          echo "--- keynote/pages/numbers in /Applications"
+          ls /Applications | grep -iE 'keynote|pages|numbers|libreoffice' || echo "NONE"
+          mdfind "kMDItemCFBundleIdentifier == 'com.apple.iWork.Keynote'" || true
+      - name: libreoffice
+        run: |
+          s=$(date +%s); brew install --cask libreoffice >/tmp/brew.log 2>&1; echo "brew exit $? in $(( $(date +%s)-s ))s"; tail -3 /tmp/brew.log
+          ls /Applications | grep -i libreoffice || echo "NO LIBREOFFICE"
+          /Applications/LibreOffice.app/Contents/MacOS/soffice --version || true
