@@ -84,7 +84,7 @@ jobs:
             SUPERSKY_BENCH=1 SUPERSKY_BENCH_ALLOW="$ALLOW" perl -e 'alarm 600; exec @ARGV' "$APPBIN" --supersky-user-data="$UD" --bench-task "$TASK" > "$OUT/stdout.txt" 2> "$OUT/stderr.txt"
             code=$?; echo "exit=$code"; tail -c 600 "$OUT/stdout.txt"; tail -c 600 "$OUT/stderr.txt"; T1=$(python3 -c 'import time;print(int(time.time()*1000))'); echo $((T1-T0)) > "$OUT/wall_ms"
             kill -TERM $FP; wait $FP 2>/dev/null
-            [ $code -ne 0 ] && { echo "trial=$i exit=$code（600 s 强制结束或崩溃）判失败"; pkill -f SuperSky.app; }
+            [ $code -ne 0 ] && { echo "trial=$i exit=${code}（600 s 强制结束或崩溃）判失败"; pkill -f SuperSky.app; }
             LOG=$(grep '^SUPERSKY_BENCH_LOG=' "$OUT/stdout.txt" | tail -1 | cut -d= -f2-); [ -f "$LOG" ] && cp "$LOG" "$OUT/run.jsonl"
             COMPLETED=false; grep -q '"status":"completed"' "$OUT/run.jsonl" 2>/dev/null && [ $code -eq 0 ] && COMPLETED=true
             if [ "$MAIN" = impress ]; then osascript -e 'quit app "LibreOffice"' 2>/dev/null; sleep 3; pkill -x soffice; sleep 1; python3 impress/judge_odp.py "$HOME/bench/deck.odp" --completed $COMPLETED --started-epoch $START > "$OUT/judge.json"
